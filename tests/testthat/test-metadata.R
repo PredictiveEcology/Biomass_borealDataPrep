@@ -90,9 +90,9 @@ test_that("parameters are the expected names", {
 
 test_that("ageDisturbanceSources picks the records that date the last stand-replacing disturbance", {
   txt <- paste(readLines(testthat::test_path("..", "..", "Biomass_borealDataPrep.R")), collapse = "\n")
-  ## the default uses NFDB, NBAC and CanLaD, through LandR; "NFDB" keeps the NFDB-only fire year
+  ## "NFDB" (the default) keeps the NFDB-only fire year; "NFDB+NBAC+CanLaD" opts in to LandR's rule
   expect_match(txt, "LandR::prepInputsDisturbanceYear(", fixed = TRUE)
   expect_match(txt, 'identical(P(sim)$ageDisturbanceSources, "NFDB")', fixed = TRUE)
   md <- SpaDES.core::moduleMetadata(module = moduleName, path = modulePath)
-  expect_identical(md$parameters$default[[match("ageDisturbanceSources", md$parameters$paramName)]], "NFDB+NBAC+CanLaD")
+  expect_identical(md$parameters$default[[match("ageDisturbanceSources", md$parameters$paramName)]], "NFDB")
 })

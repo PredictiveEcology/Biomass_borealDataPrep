@@ -2,6 +2,8 @@ Known issues: <https://github.com/PredictiveEcology/Biomass_borealDataPrep/issue
 
 # Biomass_borealDataPrep (development version)
 
+* New parameter `ageDisturbanceSources`. `"NFDB"` (default) is unchanged: stand age and biomass are reset in NFDB fire perimeters. `"NFDB+NBAC+CanLaD"` (opt in) resets them at the last stand-replacing fire or harvest from `LandR::prepInputsDisturbanceYear()`: from 1985 CanLaD (fire or harvest on at least half the pixel), 1972-1984 NFDB and NBAC agreeing, before 1972 NFDB. Needs LandR >= 1.2.0.9067.
+
 * The README shows the module's events, the objects each reads and writes, and a figure per event, generated from the code (needs SpaDES.core 3.2.1.9068 or later; older versions leave them out).
 
 # Biomass_borealDataPrep 1.9.0
