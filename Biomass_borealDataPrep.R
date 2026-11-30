@@ -54,8 +54,11 @@ defineModule(sim, list(
                     paste("Which records give the year of the last stand-replacing disturbance (`firePerimeters`) that",
                           "sets stand age and biomass with `overrideAgeInFires` and `overrideBiomassInFires`.",
                           "`\"NFDB\"` (default): NFDB fire polygons only (`LandR::prepInputsFireYear()`), as before.",
-                          "`\"NFDB+NBAC+CanLaD\"` (opt in): `LandR::prepInputsDisturbanceYear()`, fire and harvest; from",
-                          "1985 CanLaD decides, 1972-1984 NFDB and NBAC must agree, before 1972 NFDB.")),
+                          "`\"all\"` (opt in): every record `LandR::prepInputsDisturbanceYear()` uses, fire and harvest.",
+                          "Currently NFDB and NBAC fire polygons and CanLaD's 30 m annual disturbance maps: from 1985",
+                          "CanLaD decides (wildfire or harvest on at least half the pixel, dated by an NFDB or NBAC",
+                          "polygon when one covers it), 1972-1984 NFDB and NBAC must agree, before 1972 NFDB alone.",
+                          "Prescribed burns are dropped.")),
     defineParameter("earliestFireYear", "integer", 1950L, NA, NA,
                     paste("if using fires to impute stand age and biomass, the earliest year for which",
                           "fire data should be obtained")),
@@ -314,7 +317,7 @@ defineModule(sim, list(
                               "If it uses an attribute table, it must contain the field 'ecoregion' to represent raster values")),
     expectsInput("firePerimeters", "SpatRaster",
                  desc = paste("Raster of the year of each pixel's last stand-replacing disturbance (fire, and",
-                              "harvest with `ageDisturbanceSources = \"NFDB+NBAC+CanLaD\"`), used to 'update' stand",
+                              "harvest with `ageDisturbanceSources = \"all\"`), used to 'update' stand",
                               "age using time since that disturbance as the imputed value. Only used if",
                               "`P(sim)$overrideAgeInFires = TRUE`. Biomass will also be updated in these pixels",
                               "if `P(sim)$overrideBiomassInFires = TRUE` and the last fire was later than 1985.",
@@ -1832,7 +1835,7 @@ Save <- function(sim) {
             omitArgs = "destinationPath",
             userTags = c(cacheTags, "firePerimeters")
           )
-      } else if (identical(P(sim)$ageDisturbanceSources, "NFDB+NBAC+CanLaD")) {
+      } else if (identical(P(sim)$ageDisturbanceSources, "all")) {
         ## the last fire or harvest at or before dataYear, each source in the years it is reliable
         LandR::prepInputsDisturbanceYear(
           rasterToMatch = sim$rasterToMatch_biomassParam,
@@ -1845,7 +1848,7 @@ Save <- function(sim) {
             userTags = c(cacheTags, "firePerimeters", "disturbanceYear")
           )
       } else {
-        stop("Biomass_borealDataPrep: ageDisturbanceSources must be \"NFDB+NBAC+CanLaD\" or \"NFDB\"; got ",
+        stop("Biomass_borealDataPrep: ageDisturbanceSources must be \"all\" or \"NFDB\"; got ",
              paste(P(sim)$ageDisturbanceSources, collapse = ", "))
       }
       whichFiresTooOld <- which(as.vector(sim$firePerimeters[]) < P(sim)$earliestFireYear)
