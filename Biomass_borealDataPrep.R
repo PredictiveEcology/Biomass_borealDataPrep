@@ -23,7 +23,7 @@ defineModule(sim, list(
     "archive", "assertthat", "cli", "crayon", "curl", "data.table", "dplyr", "ggplot2", "httr", "httr2",
     "lme4", "merTools", "plyr", "qs2", "rasterVis", "Require", "sf", "terra", "tidyterra", "googledrive", "quickPlot",
     "reproducible (>= 2.1.0)", "SpaDES.core (>= 2.1.0)", "SpaDES.tools (>= 2.0.0)",
-    "PredictiveEcology/LandR@modsForFireSense (>= 1.2.0.9065)", # makeAndCleanInitialCohortData(rasterToMatch), LandR#291; makeAndCleanInitialCohortData(minSpeciesEcoregionShare), LandR#264; prepInputsFireYear(latestYear); prepInputs_CWIM(destinationPath), LandR#280
+    "PredictiveEcology/LandR@modsForFireSense (>= 1.2.0.9067)", # makeAndCleanInitialCohortData(rasterToMatch), LandR#291; makeAndCleanInitialCohortData(minSpeciesEcoregionShare), LandR#264; prepInputsFireYear(latestYear); prepInputs_CWIM(destinationPath), LandR#280; prepInputsDisturbanceYear()
     "PredictiveEcology/pemisc@development",
     "PredictiveEcology/SpaDES.project@development (>= 0.0.8.9026)"
   ),
@@ -50,6 +50,15 @@ defineModule(sim, list(
                     paste("Model and formula used for estimating cover from `ecoregionGroup` and `speciesCode`",
                           "and potentially others. Defaults to a GLMEM if there are > 1 grouping levels.",
                           "A custom model call can also be provided, as long as the 'data' argument is NOT included")),
+    defineParameter("ageDisturbanceSources", "character", "NFDB", NA, NA,
+                    paste("Which records give the year of the last stand-replacing disturbance (`firePerimeters`) that",
+                          "sets stand age and biomass with `overrideAgeInFires` and `overrideBiomassInFires`.",
+                          "`\"NFDB\"` (default): NFDB fire polygons only (`LandR::prepInputsFireYear()`), as before.",
+                          "`\"all\"` (opt in): every record `LandR::prepInputsDisturbanceYear()` uses, fire and harvest.",
+                          "Currently NFDB and NBAC fire polygons and CanLaD's 30 m annual disturbance maps: from 1985",
+                          "CanLaD decides (wildfire or harvest on at least half the pixel, dated by an NFDB or NBAC",
+                          "polygon when one covers it), 1972-1984 NFDB and NBAC must agree, before 1972 NFDB alone.",
+                          "Prescribed burns are dropped.")),
     defineParameter("earliestFireYear", "integer", 1950L, NA, NA,
                     paste("if using fires to impute stand age and biomass, the earliest year for which",
                           "fire data should be obtained")),
@@ -307,11 +316,13 @@ defineModule(sim, list(
                               "It must have same extent and crs as `rasterToMatch_biomassParam` if supplied by user - use `reproducible::postProcess`.",
                               "If it uses an attribute table, it must contain the field 'ecoregion' to represent raster values")),
     expectsInput("firePerimeters", "SpatRaster",
-                 desc = paste("Fire perimeters raster, with fire year information used to 'update' stand",
-                              "age using time since last fire as the imputed value. Only used if",
+                 desc = paste("Raster of the year of each pixel's last stand-replacing disturbance (fire, and",
+                              "harvest with `ageDisturbanceSources = \"all\"`), used to 'update' stand",
+                              "age using time since that disturbance as the imputed value. Only used if",
                               "`P(sim)$overrideAgeInFires = TRUE`. Biomass will also be updated in these pixels",
                               "if `P(sim)$overrideBiomassInFires = TRUE` and the last fire was later than 1985.",
-                              "Defaults to using fire perimeters in the Canadian National Fire Database, downloaded",
+                              "Default: see `P(sim)$ageDisturbanceSources`; with `\"NFDB\"`, fire perimeters in the",
+                              "Canadian National Fire Database, downloaded",
                               "as a zipped shapefile with fire polygons, an attribute (i.e., a column) named 'YEAR',",
                               "which is used to rasterize to the study area."),
                  sourceURL = "https://cwfis.cfs.nrcan.gc.ca/downloads/nfdb/fire_poly/current_version/NFDB_poly.zip"),
@@ -1816,18 +1827,35 @@ Save <- function(sim) {
       } else {
         terra::aggregate(sim$studyArea_biomassParam)
       }
-      sim$firePerimeters <- prepInputsFireYear(
-        destinationPath = dPath,
-        studyArea = sa,
-        rasterToMatch = sim$rasterToMatch_biomassParam,
-        url = extractURL("firePerimeters"),
-        fireField = "YEAR",
-        latestYear = P(sim)$dataYear ## the latest fire at or before dataYear, not the most recent
-      ) |>
-        Cache(
-          omitArgs = "destinationPath",
-          userTags = c(cacheTags, "firePerimeters")
-        )
+      sim$firePerimeters <- if (identical(P(sim)$ageDisturbanceSources, "NFDB")) {
+        prepInputsFireYear(
+          destinationPath = dPath,
+          studyArea = sa,
+          rasterToMatch = sim$rasterToMatch_biomassParam,
+          url = extractURL("firePerimeters"),
+          fireField = "YEAR",
+          latestYear = P(sim)$dataYear ## the latest fire at or before dataYear, not the most recent
+        ) |>
+          Cache(
+            omitArgs = "destinationPath",
+            userTags = c(cacheTags, "firePerimeters")
+          )
+      } else if (identical(P(sim)$ageDisturbanceSources, "all")) {
+        ## the last fire or harvest at or before dataYear, each source in the years it is reliable
+        LandR::prepInputsDisturbanceYear(
+          rasterToMatch = sim$rasterToMatch_biomassParam,
+          latestYear = P(sim)$dataYear,
+          destinationPath = dPath,
+          earliestYear = P(sim)$earliestFireYear
+        ) |>
+          Cache(
+            omitArgs = "destinationPath",
+            userTags = c(cacheTags, "firePerimeters", "disturbanceYear")
+          )
+      } else {
+        stop("Biomass_borealDataPrep: ageDisturbanceSources must be \"all\" or \"NFDB\"; got ",
+             paste(P(sim)$ageDisturbanceSources, collapse = ", "))
+      }
       whichFiresTooOld <- which(as.vector(sim$firePerimeters[]) < P(sim)$earliestFireYear)
       
       if (length(whichFiresTooOld)) {
@@ -1885,8 +1913,15 @@ Save <- function(sim) {
   ## already (rather than potentially being supplied by a downstream module)
   ## the function checks whether the tables exist internally.
   
-  sppOuts <- sppHarmonize(sim$sppEquiv, sim$sppNameVector, P(sim)$sppEquivCol,
-                          sim$sppColorVect, P(sim)$vegLeadingProportion, sim$studyArea_biomassParam)
+  sppOuts <- sppHarmonize(
+    sppEquiv = sim$sppEquiv,
+    sppNameVector = sim$sppNameVector,
+    sppEquivCol = P(sim)$sppEquivCol,
+    sppColorVect = sim$sppColorVect,
+    vegLeadingProportion = P(sim)$vegLeadingProportion,
+    studyArea = sim$studyArea_biomassParam,
+    dPath = dPath
+  )
   ## the following may, or may not change inputs
   sim$sppEquiv <- sppOuts$sppEquiv
   sim$sppNameVector <- sppOuts$sppNameVector
