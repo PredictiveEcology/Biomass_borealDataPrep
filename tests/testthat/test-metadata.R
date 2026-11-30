@@ -73,7 +73,7 @@ test_that("parameters are the expected names", {
     sort(c(".plotInitialTime", ".plotInterval", ".plots", ".saveInitialTime",
            ".saveInterval", ".seed", ".sslVerify", ".studyAreaName", ".useCache",
            ".useCacheArgs", ".useCloud", "adjustAgeAndLongevity", "biomassModel",
-           "coverModel", "dataSource", "dataYear",
+           "ageDisturbanceSources", "coverModel", "dataSource", "dataYear",
            "deciduousCoverWeight", "earliestFireYear", "ecoregionLayerField",
            "exportModels", "fitDeciduousCoverWeight", "fixModelBiomass",
            "forestedLCCClasses", "imputeBadAgeModel", "initialB", "landis", "LCCClassesToReplaceNN",
@@ -86,4 +86,13 @@ test_that("parameters are the expected names", {
            "successionTimestep", "useCloudCacheForStats", "vegLeadingProportion",
            "floorMaxBAtObserved", "wetlandSource"))
   )
+})
+
+test_that("ageDisturbanceSources picks the records that date the last stand-replacing disturbance", {
+  txt <- paste(readLines(testthat::test_path("..", "..", "Biomass_borealDataPrep.R")), collapse = "\n")
+  ## the default uses NFDB, NBAC and CanLaD, through LandR; "NFDB" keeps the NFDB-only fire year
+  expect_match(txt, "LandR::prepInputsDisturbanceYear(", fixed = TRUE)
+  expect_match(txt, 'identical(P(sim)$ageDisturbanceSources, "NFDB")', fixed = TRUE)
+  md <- SpaDES.core::moduleMetadata(module = moduleName, path = modulePath)
+  expect_identical(md$parameters$default[[match("ageDisturbanceSources", md$parameters$paramName)]], "NFDB+NBAC+CanLaD")
 })
