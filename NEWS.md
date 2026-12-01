@@ -2,6 +2,10 @@ Known issues: <https://github.com/PredictiveEcology/Biomass_borealDataPrep/issue
 
 # Biomass_borealDataPrep (development version)
 
+* New parameter `ageDisturbanceSources`. `"NFDB"` (default) is unchanged: stand age and biomass are reset in NFDB fire perimeters. `"all"` (opt in) resets them at the last stand-replacing fire or harvest from every record `LandR::prepInputsDisturbanceYear()` uses, currently NFDB, NBAC and CanLaD: from 1985 CanLaD (fire or harvest on at least half the pixel), 1972-1984 NFDB and NBAC agreeing, before 1972 NFDB. Needs LandR >= 1.2.0.9067.
+
+* The README shows the module's events, the objects each reads and writes, and a figure per event, generated from the code (needs SpaDES.core 3.2.1.9068 or later; older versions leave them out).
+
 * `.seed` for `init` now reaches the random draws that `Cache()` wraps: the seed is in the cache key of `makeAndCleanInitialCohortData()` (the random subset for the age model) of `convertUnwantedLCC()` (`LCCClassesToReplaceNNMethod = "nearestRandom"`) and of the biomass model (`statsModel()`, whose key holds the total biomass of the full data, not of the random subset it is fitted on). Before, `Cache()` does not key on the RNG state, so a second seed replayed the first seed's draw whenever those calls were cached. Without a `.seed` the keys are unchanged. Used by `fireSense_dataPrepFit`'s `vegInitSeed` (`Depends-on` there).
 
 * A `dataYear` different from another module's is now an error, not a warning (`paramCheckOtherMods()`), as in Biomass_core, Biomass_speciesData, burnSummaries and fireSense_dataPrepPredict.
