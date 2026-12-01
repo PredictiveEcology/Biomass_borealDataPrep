@@ -1,6 +1,6 @@
 ---
 title: "LandR _Biomass_borealDataPrep_ Manual"
-date: "Last updated: 2026-11-28"
+date: "Last updated: 2026-12-01"
 output:
   bookdown::html_document2:
     toc: true
@@ -38,7 +38,7 @@ always_allow_html: true
 
 
 
-[![module-version-Badge](figures/moduleVersionBadge.png)](https://github.com/PredictiveEcology/Biomass_borealDataPrepd96ed51ebd607b71435413714f01e2f0de8c0d45)
+[![module-version-Badge](figures/moduleVersionBadge.png)](https://github.com/PredictiveEcology/Biomass_borealDataPrepe5dcf73662c0efa689cf9e7aa2d74c1a4622d8cf)
 
 [![Issues-badge](figures/issuesBadge.png)](https://github.com/PredictiveEcology/Biomass_borealDataPrep/issues)
 
@@ -807,7 +807,7 @@ and *Biomass_core* manual for further detail about these columns.
   <tr>
    <td style="text-align:left;"> firePerimeters </td>
    <td style="text-align:left;"> SpatRaster </td>
-   <td style="text-align:left;"> Fire perimeters raster, with fire year information used to 'update' stand age using time since last fire as the imputed value. Only used if `P(sim)$overrideAgeInFires = TRUE`. Biomass will also be updated in these pixels if `P(sim)$overrideBiomassInFires = TRUE` and the last fire was later than 1985. Defaults to using fire perimeters in the Canadian National Fire Database, downloaded as a zipped shapefile with fire polygons, an attribute (i.e., a column) named 'YEAR', which is used to rasterize to the study area. </td>
+   <td style="text-align:left;"> Raster of the year of each pixel's last stand-replacing disturbance (fire, and harvest with `ageDisturbanceSources = "all"`), used to 'update' stand age using time since that disturbance as the imputed value. Only used if `P(sim)$overrideAgeInFires = TRUE`. Biomass will also be updated in these pixels if `P(sim)$overrideBiomassInFires = TRUE` and the last fire was later than 1985. Default: see `P(sim)$ageDisturbanceSources`; with `"NFDB"`, fire perimeters in the Canadian National Fire Database, downloaded as a zipped shapefile with fire polygons, an attribute (i.e., a column) named 'YEAR', which is used to rasterize to the study area. </td>
    <td style="text-align:left;"> https://cwfis.cfs.nrcan.gc.ca/downloads/nfdb/fire_poly/current_version/NFDB_poly.zip </td>
   </tr>
   <tr>
@@ -991,6 +991,15 @@ Of these parameters, the following are particularly important:
    <td style="text-align:left;"> NA </td>
    <td style="text-align:left;"> NA </td>
    <td style="text-align:left;"> Model and formula used for estimating cover from `ecoregionGroup` and `speciesCode` and potentially others. Defaults to a GLMEM if there are &gt; 1 grouping levels. A custom model call can also be provided, as long as the 'data' argument is NOT included </td>
+   <td style="text-align:left;"> TRUE </td>
+  </tr>
+  <tr>
+   <td style="text-align:left;"> ageDisturbanceSources </td>
+   <td style="text-align:left;"> character </td>
+   <td style="text-align:left;"> NFDB </td>
+   <td style="text-align:left;"> NA </td>
+   <td style="text-align:left;"> NA </td>
+   <td style="text-align:left;"> Which records give the year of the last stand-replacing disturbance (`firePerimeters`) that sets stand age and biomass with `overrideAgeInFires` and `overrideBiomassInFires`. `"NFDB"` (default): NFDB fire polygons only (`LandR::prepInputsFireYear()`), as before. `"all"` (opt in): every record `LandR::prepInputsDisturbanceYear()` uses, fire and harvest. Currently NFDB and NBAC fire polygons and CanLaD's 30 m annual disturbance maps: from 1985 CanLaD decides (wildfire or harvest on at least half the pixel, dated by an NFDB or NBAC polygon when one covers it), 1972-1984 NFDB and NBAC must agree, before 1972 NFDB alone. Prescribed burns are dropped. </td>
    <td style="text-align:left;"> TRUE </td>
   </tr>
   <tr>
