@@ -1,6 +1,6 @@
 ---
 title: "LandR _Biomass_borealDataPrep_ Manual"
-date: "Last updated: 2026-11-30"
+date: "Last updated: 2026-12-02"
 output:
   bookdown::html_document2:
     toc: true
@@ -38,7 +38,7 @@ always_allow_html: true
 
 
 
-[![module-version-Badge](figures/moduleVersionBadge.png)](https://github.com/PredictiveEcology/Biomass_borealDataPrep5fa8b23aee3d3277cc794e501dc3bb2dba0c2f25)
+[![module-version-Badge](figures/moduleVersionBadge.png)](https://github.com/PredictiveEcology/Biomass_borealDataPrep0bb68bfd6da8bb248fd2ffe65c9cf7b9589e06b7)
 
 [![Issues-badge](figures/issuesBadge.png)](https://github.com/PredictiveEcology/Biomass_borealDataPrep/issues)
 
@@ -999,7 +999,7 @@ Of these parameters, the following are particularly important:
    <td style="text-align:left;"> NFDB </td>
    <td style="text-align:left;"> NA </td>
    <td style="text-align:left;"> NA </td>
-   <td style="text-align:left;"> Which records give the year of the last stand-replacing disturbance (`firePerimeters`) that sets stand age and biomass with `overrideAgeInFires` and `overrideBiomassInFires`. `"NFDB"` (default): NFDB fire polygons only (`LandR::prepInputsFireYear()`), as before. `"all"` (opt in): every record `LandR::prepInputsDisturbanceYear()` uses, fire and harvest. Currently NFDB and NBAC fire polygons and CanLaD's 30 m annual disturbance maps: from 1985 CanLaD decides (wildfire or harvest on at least half the pixel, dated by an NFDB or NBAC polygon when one covers it), 1972-1984 NFDB and NBAC must agree, before 1972 NFDB alone. Prescribed burns are dropped. </td>
+   <td style="text-align:left;"> Which records give the year of the last stand-replacing disturbance (`firePerimeters`) that sets stand age and biomass with `overrideAgeInFires` and `overrideBiomassInFires`. `"NFDB"` (default): NFDB fire polygons only (`LandR::prepInputsFireYear()`), as before. `"all"` (opt in): every record `LandR::prepInputsDisturbanceYear()` uses, fire and harvest. 1972-1984 Pre-CanLaD (Landsat disturbance 1950-1984) decides, before 1972 Pre-CanLaD or NFDB; from 1985 CanLaD or NTEMS (two Landsat disturbance records), or NFDB and NBAC polygons of the same year where neither Landsat record saw the fire. Fire or harvest must cover at least half the pixel; from 1972 NFDB alone never counts. Or name the records: any of `"NFDB"`, `"NBAC"`, `"CanLaD"`, `"NTEMS"`, `"PreCanLaD"`. A lone `"NFDB"` keeps the default path. Prescribed burns are dropped. </td>
    <td style="text-align:left;"> TRUE </td>
   </tr>
   <tr>
