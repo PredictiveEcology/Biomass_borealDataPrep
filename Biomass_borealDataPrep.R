@@ -27,7 +27,6 @@ defineModule(sim, list(
     "PredictiveEcology/pemisc@development",
     "PredictiveEcology/SpaDES.project@development (>= 0.0.8.9026)"
   ),
-  spatialExtent = "CAN", # its data (NFI, NFDB, NTEMS, Canadian ecoregions) cover Canada only
   parameters = rbind(
     defineParameter(".studyAreaExpectsBuffer", "numeric", 0, 0, NA,
                       "This module's processes do not reach beyond the area results are wanted for. Read by ",
