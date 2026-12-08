@@ -23,7 +23,7 @@ defineModule(sim, list(
     "archive", "assertthat", "cli", "crayon", "curl", "data.table", "dplyr", "ggplot2", "httr", "httr2",
     "lme4", "merTools", "plyr", "qs2", "rasterVis", "Require", "sf", "terra", "tidyterra", "googledrive", "quickPlot",
     "reproducible (>= 2.1.0)", "SpaDES.core (>= 2.1.0)", "SpaDES.tools (>= 2.0.0)",
-    "PredictiveEcology/LandR@modsForFireSense (>= 1.2.0.9070)", # makeAndCleanInitialCohortData(rasterToMatch), LandR#291; makeAndCleanInitialCohortData(minSpeciesEcoregionShare), LandR#264; prepInputsFireYear(latestYear); prepInputs_CWIM(destinationPath), LandR#280; prepInputsDisturbanceYear(sources)
+    "PredictiveEcology/LandR@modsForFireSense (>= 1.2.0.9072)", # SCANFI v3 burn scars to 240, LandR#304; makeAndCleanInitialCohortData(rasterToMatch), LandR#291; makeAndCleanInitialCohortData(minSpeciesEcoregionShare), LandR#264; prepInputsFireYear(latestYear); prepInputs_CWIM(destinationPath), LandR#280; prepInputsDisturbanceYear(sources)
     "PredictiveEcology/pemisc@development",
     "PredictiveEcology/SpaDES.project@development (>= 0.0.8.9026)"
   ),
@@ -154,8 +154,8 @@ defineModule(sim, list(
                           "Default `FALSE` preserves the standard ecoregion x LCC behaviour.")),
     defineParameter("LCCClassesToReplaceNN", "numeric", 240, NA, NA,
                     paste("This will replace these classes on the landscape with the closest forest class `P(sim)$forestedLCCClasses`.",
-                          "If the user is using the LCC 2005 land-cover data product for `rstLCC`, then they may wish to",
-                          "include 36 (cities -- if running a historic range of variation project), and 34:35 (burns)",
+                          "Class replacement needs `rstLCC` in the Canada LCC legend of NTEMS and SCANFI; a map in",
+                          "another legend (e.g. LCC 2005) stops, so pass `numeric(0)` for it.",
                           "Since this is about estimating parameters for growth, it doesn't make any sense to have",
                           "unique estimates for transient classes in most cases. If no classes are to be replaced, pass",
                           "`'LCCClassesToReplaceNN' = numeric(0)` when supplying parameters.")),
