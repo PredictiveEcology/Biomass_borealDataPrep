@@ -1,19 +1,12 @@
-## The class-240 step is gated by the map's legend: Canada LCC (NTEMS/SCANFI) codes run it; any
-## other code stops loudly instead of skipping silently. SCANFI v3 burn scars (60) reach this module
-## as 240 (LandR >= 1.2.0.9072), so a 60 stops too.
-test_that("a Canada LCC map with 240 resolves", {
-  expect_true(resolveLCCStep(c(0, 20, 31, 40, 81, 210, 240, NA), 240, FALSE))
-  expect_true(resolveLCCStep(c(50, 240, 840), c(240, 840), FALSE))
+## The class-240 step is gated by the map's legend: Canada LCC (NTEMS/SCANFI) codes, with 60
+## (SCANFI v3 burn scars off forest land), run it; any other code stops loudly instead of skipping.
+test_that("a map with 60 and 240 resolves", {
+  expect_true(resolveLCCStep(c(0, 20, 31, 40, 60, 81, 210, 240, NA), 240, FALSE))
+  expect_true(resolveLCCStep(c(60, 240, 840), c(240, 840), FALSE))
 })
 
-test_that("a burn scar (60) stops, pointing to LandR", {
-  expect_error(resolveLCCStep(c(60, 210, 240), 240, FALSE), "older than 1.2.0.9072")
-})
-
-test_that("every code LandR's SCANFI v3 crosswalk can leave in rstLCC is in the legend", {
-  ## 60 is relabelled to 240 by LandR::.applyForestLand(); everything else must pass
-  lcc <- setdiff(na.omit(LandR::scanfiV3ToCanadaLCC$lcc), 60)
-  expect_true(resolveLCCStep(c(lcc, 240), 240, FALSE))
+test_that("every code LandR's SCANFI v3 crosswalk can produce is in the legend", {
+  expect_true(resolveLCCStep(c(na.omit(LandR::scanfiV3ToCanadaLCC$lcc), 240), 240, FALSE))
 })
 
 test_that("a code outside the legend stops and is named", {
