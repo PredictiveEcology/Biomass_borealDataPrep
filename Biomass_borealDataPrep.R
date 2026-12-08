@@ -10,7 +10,7 @@ defineModule(sim, list(
     person(c("Alex", "M."), "Chubaty", email = "achubaty@for-cast.ca", role = c("aut"))
   ),
   childModules = character(0),
-  version = list(Biomass_borealDataPrep = "1.9.0.9003"),
+  version = list(Biomass_borealDataPrep = "1.9.0.9004"),
   timeframe = as.POSIXlt(c(NA, NA)),
   timeunit = "year",
   citation = list("citation.bib"),
@@ -154,8 +154,8 @@ defineModule(sim, list(
                           "Default `FALSE` preserves the standard ecoregion x LCC behaviour.")),
     defineParameter("LCCClassesToReplaceNN", "numeric", 240, NA, NA,
                     paste("This will replace these classes on the landscape with the closest forest class `P(sim)$forestedLCCClasses`.",
-                          "If the user is using the LCC 2005 land-cover data product for `rstLCC`, then they may wish to",
-                          "include 36 (cities -- if running a historic range of variation project), and 34:35 (burns)",
+                          "Class replacement needs `rstLCC` in the Canada LCC legend of NTEMS and SCANFI; a map in",
+                          "another legend (e.g. LCC 2005) stops, so pass `numeric(0)` for it.",
                           "Since this is about estimating parameters for growth, it doesn't make any sense to have",
                           "unique estimates for transient classes in most cases. If no classes are to be replaced, pass",
                           "`'LCCClassesToReplaceNN' = numeric(0)` when supplying parameters.")),
@@ -773,10 +773,7 @@ createBiomass_coreInputs <- function(sim) {
   stratumType <- P(sim)$stratumType
   classesToReplace <- unresolvedClasses(P(sim)$LCCClassesToReplaceNN, stratumType)
   inferredCells <- integer(0)
-  lccCodes <- c(0, 20, 30, 31, 32, 33, 40, 50, 80, 81, 100, 210, 220, 230,
-                P(sim)$LCCClassesToReplaceNN)
-  resolveHere <- !isTRUE(P(sim)$landis) && length(P(sim)$LCCClassesToReplaceNN) > 0 &&
-    all(na.omit(as.vector(sim$rstLCC)) %in% lccCodes)
+  resolveHere <- resolveLCCStep(as.vector(sim$rstLCC), P(sim)$LCCClassesToReplaceNN, P(sim)$landis)
   if (resolveHere) {
     lccV <- as.vector(terra::values(rstLCCAdj, mat = FALSE))
     wetV <- if (is.null(sim$rstWetland)) {
