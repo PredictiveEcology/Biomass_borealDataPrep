@@ -10,7 +10,7 @@ defineModule(sim, list(
     person(c("Alex", "M."), "Chubaty", email = "achubaty@for-cast.ca", role = c("aut"))
   ),
   childModules = character(0),
-  version = list(Biomass_borealDataPrep = "1.9.0.9003"),
+  version = list(Biomass_borealDataPrep = "1.9.0.9004"),
   timeframe = as.POSIXlt(c(NA, NA)),
   timeunit = "year",
   citation = list("citation.bib"),
@@ -773,10 +773,8 @@ createBiomass_coreInputs <- function(sim) {
   stratumType <- P(sim)$stratumType
   classesToReplace <- unresolvedClasses(P(sim)$LCCClassesToReplaceNN, stratumType)
   inferredCells <- integer(0)
-  lccCodes <- c(0, 20, 30, 31, 32, 33, 40, 50, 80, 81, 100, 210, 220, 230,
-                P(sim)$LCCClassesToReplaceNN)
-  resolveHere <- !isTRUE(P(sim)$landis) && length(P(sim)$LCCClassesToReplaceNN) > 0 &&
-    all(na.omit(as.vector(sim$rstLCC)) %in% lccCodes)
+  resolveHere <- resolveLCCStep(P(sim)$LCCClassesToReplaceNN, P(sim)$landis,
+                                !is.null(sim$speciesLayers))
   if (resolveHere) {
     lccV <- as.vector(terra::values(rstLCCAdj, mat = FALSE))
     wetV <- if (is.null(sim$rstWetland)) {

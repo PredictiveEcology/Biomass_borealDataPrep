@@ -2,6 +2,7 @@ Known issues: <https://github.com/PredictiveEcology/Biomass_borealDataPrep/issue
 
 # Biomass_borealDataPrep (development version)
 
+* A land-cover map with a code the module does not list no longer switches off the class-240 step. SCANFI v3 maps carry code 60 (burn scars, added in LandR 6cb1631): with one such pixel, class-240 pixels were not typed from species cover or converted, and went unresolved into estimation. The step now runs whenever `LCCClassesToReplaceNN` is set and `landis` is not; it stops with a message if there are no species layers. Starting vegetation changes for study areas whose map has burn scars.
 * `ageDisturbanceSources = "all"` changes with LandR's rule: Pre-CanLaD (Landsat fire and harvest 1950-1984) for 1972-1984, Pre-CanLaD or NFDB before 1972; from 1985 CanLaD or NTEMS, or NFDB and NBAC agreeing where neither Landsat record saw the fire. From 1972, NFDB alone never counts. `ageDisturbanceSources` also takes record names (any of `"NFDB"`, `"NBAC"`, `"CanLaD"`, `"NTEMS"`, `"PreCanLaD"`). The default `"NFDB"` is unchanged. Needs LandR >= 1.2.0.9069.
 * New parameter `ageDisturbanceSources`. `"NFDB"` (default) is unchanged: stand age and biomass are reset in NFDB fire perimeters. `"all"` (opt in) resets them at the last stand-replacing fire or harvest from every record `LandR::prepInputsDisturbanceYear()` uses, currently NFDB, NBAC and CanLaD: from 1985 CanLaD (fire or harvest on at least half the pixel), 1972-1984 NFDB and NBAC agreeing, before 1972 NFDB. Needs LandR >= 1.2.0.9067.
 
