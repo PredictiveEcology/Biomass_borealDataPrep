@@ -773,8 +773,7 @@ createBiomass_coreInputs <- function(sim) {
   stratumType <- P(sim)$stratumType
   classesToReplace <- unresolvedClasses(P(sim)$LCCClassesToReplaceNN, stratumType)
   inferredCells <- integer(0)
-  resolveHere <- resolveLCCStep(P(sim)$LCCClassesToReplaceNN, P(sim)$landis,
-                                !is.null(sim$speciesLayers))
+  resolveHere <- resolveLCCStep(as.vector(sim$rstLCC), P(sim)$LCCClassesToReplaceNN, P(sim)$landis)
   if (resolveHere) {
     lccV <- as.vector(terra::values(rstLCCAdj, mat = FALSE))
     wetV <- if (is.null(sim$rstWetland)) {

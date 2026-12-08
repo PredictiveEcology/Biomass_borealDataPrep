@@ -1,16 +1,23 @@
-## The class-240 step must not depend on which other codes the land-cover map holds.
-## SCANFI v3 maps have code 60 (burn scars); with one such pixel the step used to be skipped.
-test_that("class 240 resolves whatever other codes (60) the map holds; the map is not an input", {
-  expect_true(resolveLCCStep(240, landis = FALSE, haveSpeciesLayers = TRUE))
-  expect_true(resolveLCCStep(c(240, 840), landis = FALSE, haveSpeciesLayers = TRUE))
+## The class-240 step is gated by the map's legend: Canada LCC (NTEMS/SCANFI) codes, now with 60
+## (SCANFI v3 burn scars), run it; any other code stops loudly instead of skipping silently.
+test_that("a map with 60 and 240 resolves", {
+  expect_true(resolveLCCStep(c(0, 20, 31, 40, 60, 81, 210, 240, NA), 240, FALSE))
+  expect_true(resolveLCCStep(c(60, 240, 840), c(240, 840), FALSE))
 })
 
-test_that("the step is off for landis or when no classes are to be replaced", {
-  expect_false(resolveLCCStep(240, landis = TRUE, haveSpeciesLayers = TRUE))
-  expect_false(resolveLCCStep(integer(0), landis = FALSE, haveSpeciesLayers = TRUE))
-  expect_false(resolveLCCStep(NULL, landis = NULL, haveSpeciesLayers = FALSE))
+test_that("a code outside the legend stops and is named", {
+  expect_error(resolveLCCStep(c(5, 34, 210, 240), 240, FALSE), "5, 34")
+  expect_error(resolveLCCStep(1:39, 240, FALSE), "Canada LCC")
 })
 
-test_that("wanted but unable to run is an error, not a silent skip", {
-  expect_error(resolveLCCStep(240, landis = FALSE, haveSpeciesLayers = FALSE), "species layers")
+test_that("landis or no classes to replace gives FALSE, whatever the map holds", {
+  expect_false(resolveLCCStep(c(5, 240), 240, TRUE))
+  expect_false(resolveLCCStep(c(5, 240), integer(0), FALSE))
+  expect_false(resolveLCCStep(c(5, 240), NULL, NULL))
+})
+
+test_that("the module's step is gated only by resolveLCCStep()", {
+  src <- readLines(file.path("..", "..", "Biomass_borealDataPrep.R"))
+  expect_equal(sum(grepl("resolveHere <-", src)), 1)
+  expect_match(src[grep("resolveHere <-", src)], "resolveLCCStep\\(as.vector\\(sim\\$rstLCC\\)")
 })
