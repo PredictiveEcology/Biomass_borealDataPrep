@@ -1,6 +1,6 @@
 ---
 title: "LandR _Biomass_borealDataPrep_ Manual"
-date: "Last updated: 2026-12-02"
+date: "Last updated: 2026-12-11"
 output:
   bookdown::html_document2:
     toc: true
@@ -22,23 +22,9 @@ always_allow_html: true
 
 <!-- the following are text references used in captions for LaTeX compatibility -->
 
-(ref:Biomass-borealDataPrep) *Biomass_borealDataPrep*
-
 (ref:percent) %
 
-(ref:Abie-bal) *Abies balsamea*
-
-(ref:Abie-las) *A. lasiocarpa*
-
-(ref:Pinu-con) *Pinus contorta*
-
-(ref:Pice-sp) *Picea spp.*
-
-
-
-
-
-[![module-version-Badge](figures/moduleVersionBadge.png)](https://github.com/PredictiveEcology/Biomass_borealDataPrep0bb68bfd6da8bb248fd2ffe65c9cf7b9589e06b7)
+[![module-version-Badge](figures/moduleVersionBadge.png)](https://github.com/PredictiveEcology/Biomass_borealDataPrepf0a344852043906ed49ae411e3da86ec95102fb6)
 
 [![Issues-badge](figures/issuesBadge.png)](https://github.com/PredictiveEcology/Biomass_borealDataPrep/issues)
 
@@ -46,7 +32,7 @@ always_allow_html: true
 
 #### Authors:
 
-Yong Luo <Yong.Luo@gov.bc.ca> [aut], Eliot J B McIntire <eliot.mcintire@nrcan-rncan.gc.ca> [aut, cre], Ceres Barros <ceres.barros@ubc.ca> [aut], Alex M. Chubaty <achubaty@for-cast.ca> [aut]
+Yong Luo <Yong.Luo@gov.bc.ca> \[aut\], Eliot J B McIntire <eliot.mcintire@nrcan-rncan.gc.ca> \[aut, cre\], Ceres Barros <ceres.barros@ubc.ca> \[aut\], Alex M. Chubaty <achubaty@for-cast.ca> \[aut\]
 <!-- ideally separate authors with new lines, '\n' not working -->
 
 **This documentation is a work in progress. Potential discrepancies and
@@ -57,15 +43,15 @@ omissions may exist for the time being. If you find any, contact us using the
 
 ### Quick links
 
--   [General functioning](#bboreal-general-functioning)
+- [General functioning](#bboreal-general-functioning)
 
--   [List of input objects](#bboreal-inputs-list)
+- [List of input objects](#bboreal-inputs-list)
 
--   [List of parameters](#bboreal-params-list)
+- [List of parameters](#bboreal-params-list)
 
--   [List of outputs](#bboreal-outputs-list)
+- [List of outputs](#bboreal-outputs-list)
 
--   [Simulation flow and module events](#bboreal-sim-flow)
+- [Simulation flow and module events](#bboreal-sim-flow)
 
 ### Summary
 
@@ -82,17 +68,13 @@ Specifically, it prepares and adjusts invariant and spatially-varying species
 trait values, as well as ecolocation-specific parameters, probabilities of
 germination and initial conditions necessary to run *Biomass_core*. For this,
 *Biomass_borealDataPrep* requires internet access to retrieve default
-data[^biomass_borealdataprep-1].
-
-[^biomass_borealdataprep-1]: Raw data layers downloaded by the module are saved
-    in `dataPath(sim)`, which can be controlled via
-    `options(reproducible.destinationPath = ...)`.
+data[^1].
 
 We advise future users to run *Biomass_borealDataPrep* with defaults and inspect
 the resulting input objects are like before supplying alternative data (or data
 URLs).
 
-### Links to other modules {#bboreal-links-modules}
+### Links to other modules
 
 *Biomass_borealDataPrep* is intended to be used with
 [*Biomass_core*](https://github.com/PredictiveEcology/Biomass_core), but can be
@@ -101,24 +83,24 @@ linked with other data modules that prepare inputs. See
 available modules in the LandR ecosystem and select *Biomass_borealDataPrep*
 from the drop-down menu to see potential linkages.
 
--   [*Biomass_core*](https://github.com/PredictiveEcology/Biomass_core): core
-    forest dynamics simulation module. Used downstream from
-    *Biomass_borealDataPrep*;
+- [*Biomass_core*](https://github.com/PredictiveEcology/Biomass_core): core
+  forest dynamics simulation module. Used downstream from
+  *Biomass_borealDataPrep*;
 
--   [*Biomass_speciesData*](https://github.com/PredictiveEcology/Biomass_speciesData):
-    grabs and merges several sources of species cover data, making species
-    percent cover ((ref:percent) cover) layers used by other LandR Biomass
-    modules. Default source data spans the entire Canadian territory. Used
-    upstream from *Biomass_borealDataPrep*;
+- [*Biomass_speciesData*](https://github.com/PredictiveEcology/Biomass_speciesData):
+  grabs and merges several sources of species cover data, making species
+  percent cover ((ref:percent) cover) layers used by other LandR Biomass
+  modules. Default source data spans the entire Canadian territory. Used
+  upstream from *Biomass_borealDataPrep*;
 
--   [*Biomass_speciesParameters*](https://github.com/PredictiveEcology/Biomass_speciesParameters):
-    calibrates four-species level traits using permanent sample plot data (i.e.,
-    repeated tree biomass measurements) across Western Canada. Used downstream
-    from *Biomass_borealDataPrep*.
+- [*Biomass_speciesParameters*](https://github.com/PredictiveEcology/Biomass_speciesParameters):
+  calibrates four-species level traits using permanent sample plot data (i.e.,
+  repeated tree biomass measurements) across Western Canada. Used downstream
+  from *Biomass_borealDataPrep*.
 
 ## Module manual
 
-### General functioning {#bboreal-general-functioning}
+### General functioning
 
 *Biomass_borealDataPrep* prepares all inputs necessary to run a realistic
 simulation of forest dynamics in Western Canadian boreal forests using
@@ -183,24 +165,24 @@ to account for larger spatial variability.
 In the next sections, we describe in greater detail the various data processing
 and parameter estimation steps carried out by *Biomass_borealDataPrep*.
 
-### Data acquisition and treatment {#bboreal-dataprep}
+### Data acquisition and treatment
 
 The only two objects that the user must supply are spatial polygons that define the study area used to derive parameters (`studyArea_biomassParam`), and the study area where the simulation will happen (`studyArea`).
 The two objects can be identical if the user chooses to parametrise and run the simulations in the same area.
 If not identical, `studyArea` must be fully within `studyArea_biomassParam`.
 If `studyArea_biomassParam` and `studyArea` are in Canada, the module can automatically estimate and prepare all input parameters and objects for *Biomass_core*.
-Best attempts are made to use FAIR data [*sensu* @WilkinsonEtAl2016] at the national-scale; however, the default SCANFI 2020 datasets are unpublished, and not yet publicly available.
-The previous default using the Canadian National Forest Inventory (NFI) forest attributes kNN dataset [`KNN`; @BeaudoinEtAl2014, @BeaudoinEtAl2017] for `dataYear = 2001` or `2011` is still available.
+Best attempts are made to use FAIR data (*sensu* [<span class="nocase">Wilkinson *et al.*</span> 2016](#ref-WilkinsonEtAl2016)) at the national-scale; however, the default SCANFI 2020 datasets are unpublished, and not yet publicly available.
+The previous default using the Canadian National Forest Inventory (NFI) forest attributes kNN dataset \[`KNN`; Beaudoin *et al.* ([2014](#ref-BeaudoinEtAl2014)), Beaudoin *et al.* ([2017](#ref-BeaudoinEtAl2017))\] for `dataYear = 2001` or `2011` is still available.
 
 If no other inputs are supplied, *Biomass_borealDataPrep* will create raster
 layer versions `studyArea_biomassParam` and `studyArea` (`rasterToMatch_biomassParam` and `rasterToMatch`.
 
-#### Defining simulation pixels and ecolocations {#bboreal-forestedPix-ecolocations}
+#### Defining simulation pixels and ecolocations
 
 *Biomass_borealDataPrep* uses land-cover data to define and assign parameter
 values to the pixels where forest dynamics will be simulated (forested pixels).
-By default it uses land-cover classes derived from the Spatialized Canadian National Forest Inventory [`SCANFI`; @Guindon2023, @Guindon2024], a raster-based database that distinguishes several forest and non-forest land-cover types.
-The original SCANFI LCC codes are substituted with their corresponding values according to the National Terrestrial Ecosystem Monitoring System for Canada Land Cover [`NTEMS`; @Hermosilla2022] classification.
+By default it uses land-cover classes derived from the Spatialized Canadian National Forest Inventory \[`SCANFI`; Guindon *et al.* ([2023](#ref-Guindon2023)), Guindon *et al.* ([2024](#ref-Guindon2024))\], a raster-based database that distinguishes several forest and non-forest land-cover types.
+The original SCANFI LCC codes are substituted with their corresponding values according to the National Terrestrial Ecosystem Monitoring System for Canada Land Cover \[`NTEMS`; Hermosilla *et al.* ([2022](#ref-Hermosilla2022))\] classification.
 Pixels with classes 81, 210, 220, 230, and 240 are included as forested pixels (see parameter `forestedLCCClasses`).
 
 When the land-cover raster (`rstLCC`) includes transient cover types (e.g.,
@@ -219,7 +201,7 @@ Canada](https://open.canada.ca/data/en/dataset/3ef8e8a9-8d05-4fea-a8bf-7f5023d2b
 (`ecoregionLayer`) and the above land cover (`rstLCC`), but the user can change
 this by supplying different ecozonation or land-cover layers.
 
-#### Species cover {#bboreal-sppcover}
+#### Species cover
 
 Species cover ((ref:percent) cover) raster layers (`speciesLayers`) can be
 automatically obtained and pre-processed by *Biomass_borealDataPrep*. The module
@@ -230,13 +212,13 @@ ensures that:
     `rasterToMatch_biomassParam`;
 3.  species with no cover values above 10(ref:percent) are excluded.
 
-By default it uses species (ref:percent) cover rasters derived from the Spatialized Canadian National Forest Inventory [`SCANFI`; @Guindon2023, @Guindon2024] -- hereafter 'SCANFI species data'.
+By default it uses species (ref:percent) cover rasters derived from the Spatialized Canadian National Forest Inventory \[`SCANFI`; Guindon *et al.* ([2023](#ref-Guindon2023)), Guindon *et al.* ([2024](#ref-Guindon2024))\] -- hereafter 'SCANFI species data'.
 
-#### Initial species age and biomass per pixel {#bboreal-init-B-age}
+#### Initial species age and biomass per pixel
 
 Stand age and aboveground stand biomass (hereafter 'stand biomass') are used to derive parameters and define initial species age and biomass across the
 landscape.
-These are also derived from SCANFI [@Guindon2023, @Guindon2024] by default.
+These are also derived from SCANFI Guindon *et al.* ([2024](#ref-Guindon2024)) by default.
 
 *Biomass_borealDataPrep* downloads these data and performs a number of data
 harmonization operations to deal with data inconsistencies.
@@ -258,33 +240,32 @@ A next set of data inconsistencies in cohort age (`age`), biomass (`B`) and
 cover (`cover`) is looked for and solved in the following order:
 
 4.  if `cover > 0` and `age == 0`, `B` is set to 0 (and stand biomass
-recalculated);
+    recalculated);
 
 5.  if `cover == 0` and `age > 0`, or if `age == NA`, `age` is empirically
-estimated using the remainder of the data to fit the model supplied by
-`P(sim)$imputeBadAgeModel`, which defaults to:
+    estimated using the remainder of the data to fit the model supplied by
+    `P(sim)$imputeBadAgeModel`, which defaults to:
 
+<!-- -->
 
-```
-## [[1]]
-## lme4::lmer(log(age) ~ log(totalBiomass) * cover * speciesCode + 
-##     (log(totalBiomass) | initialEcoregionCode))
-```
+    ## [[1]]
+    ## lme4::lmer(log(age) ~ log(totalBiomass) * cover * speciesCode + 
+    ##     (log(totalBiomass) | initialEcoregionCode))
 
 Cohort biomass is then adjusted to reflect the different cover to biomass
 relationship of conifer and broadleaf species (see [Adjustment of initial
 species biomass](#bboreal-adjustB)).
 
-#### Replacing initial biomass and age within known fire perimeters {#bboreal-spin-up}
+#### Replacing initial biomass and age within known fire perimeters
 
 *Biomass_borealDataPrep* can use fire perimeters to correct stand ages. To do
 so, it downloads the latest fire perimeter data from the [Canadian Wildfire Data Base](https://cwfis.cfs.nrcan.gc.ca/datamart) and changes pixel age inside fire perimeters to match the time since last fire, using fire years up to the first year of the simulation.
 
 Taking two independent datasets for stand age (fire perimeters) and stand
 biomass (derived from MODIS satellite imagery) can cause discrepancies (e.g.,
-stand age = 5 and aboveground biomass = 10000 $m^2 / ha$). This may be due to errors coming from:
-  a) a stand replacing disturbance that reset age to zero a few years before, but the biomass layer was no zeroed;
-  b) the disturbance was not stand-replacing (leaving biomass), but age was still zeroed.
+stand age = 5 and aboveground biomass = 10000 $`m^2 / ha`$). This may be due to errors coming from:
+a) a stand replacing disturbance that reset age to zero a few years before, but the biomass layer was no zeroed;
+b) the disturbance was not stand-replacing (leaving biomass), but age was still zeroed.
 This means that either, aboveground biomass is wrong or age is.
 
 Options to address this include 1) get better data for these two variables that do not contradict one another (not currently available to us) or 2) estimate one or the other.
@@ -308,7 +289,7 @@ Also pixels that suffered *any kind* of data imputation (e.g., the age
 corrections detailed in the [previous section](#bboreal-init-B-age)) can be
 excluded from the simulation by setting `P(sim)$rmImputedPix == TRUE`.
 
-#### Invariant species traits {#bboreal-invariant-traits}
+#### Invariant species traits
 
 Most invariant species traits are obtained from available species trait tables
 used in LANDIS-II applications in Canada's boreal forests (available in [Dominic
@@ -319,7 +300,7 @@ Others (key growth and mortality traits) can be calibrated by *Biomass_speciesPa
 growth/mortality traits using *Biomass_speciesParameters*](#bboreal-B_sppParams-calib)).
 
 The LANDIS-II species trait table contains species trait values for each
-Canadian Ecozone [@NRCan2013], which are by default filtered to the Boreal
+Canadian Ecozone ([NRCan 2013](#ref-NRCan2013)), which are by default filtered to the Boreal
 Shield West (BSW), Boreal Plains (BP) and Montane Cordillera Canadian Ecozones (via `P(sim)$speciesTableAreas`).
 Most trait values do not vary across these ecozones for a given species, but when they do the minimum value is used.
 
@@ -327,22 +308,22 @@ The function `LandR::speciesTableUpdate` is used by default to do further
 adjustments to trait values in this table (if this is not intended, a custom
 function call or `NULL` can be passed to `P(sim)$speciesUpdateFunction`):
 
--   Longevity values are adjusted to match the values from @burton1995, which
-    match BSP, BP and MC ecozones. These adjustments result in higher longevity
-    for most species;
+- Longevity values are adjusted to match the values from Burton & Cumming ([1995](#ref-burton1995)), which
+  match BSP, BP and MC ecozones. These adjustments result in higher longevity
+  for most species;
 
--   Shade tolerance values are lowered for *Abies balsamifera*, *Abies
-    lasiocarpa*, *Picea engelmanii*, *Picea glauca*, *Picea mariana*, *Tsuga
-    heterophylla* and *Tsuga mertensiana* to better **relative** shade tolerance
-    levels in Western Canada. Because these are relative shade tolerances, the
-    user should **always** check these values with respect to their own study
-    areas and species pool.
+- Shade tolerance values are lowered for *Abies balsamifera*, *Abies
+  lasiocarpa*, *Picea engelmanii*, *Picea glauca*, *Picea mariana*, *Tsuga
+  heterophylla* and *Tsuga mertensiana* to better **relative** shade tolerance
+  levels in Western Canada. Because these are relative shade tolerances, the
+  user should **always** check these values with respect to their own study
+  areas and species pool.
 
 The user can also pass more than one function call to
 `P(sim)$speciesUpdateFunction` if they want to make other adjustments in
 addition to those listed above (see `?LandR::updateSpeciesTable`).
 
-#### Probabilities of germination {#bboreal-prob-germ}
+#### Probabilities of germination
 
 By default, *Biomass_borealDataPrep* uses the same probabilities of germination
 (called `sufficientLight` in the module) as *Biomass_core*. These are obtained
@@ -351,7 +332,7 @@ table](https://raw.githubusercontent.com/LANDIS-II-Foundation/Extensions-Success
 
 ### Parameter estimation/calibration
 
-#### Adjustment of initial species biomass {#bboreal-adjustB}
+#### Adjustment of initial species biomass
 
 *Biomass_borealDataPrep* estimates initial values of species aboveground biomass
 (`B`) based on stand biomass (`standB`) and individual species (ref:percent)
@@ -374,25 +355,27 @@ not a universal constant: on 100 km of Alberta boreal mixedwood the fit gives
 nothing about the total it divides; what identifies the weight is a statement
 about the total,
 
-$$standB_p = k_p \times (C_p + w \times D_p)$$
+``` math
+standB_p = k_p \times (C_p + w \times D_p)
+```
 
-where $C_p$ and $D_p$ are the pixel's total conifer and deciduous cover. What
-$k$ is decides what is estimated. Held constant within an ecoregion, $w$ absorbs
+where $`C_p`$ and $`D_p`$ are the pixel's total conifer and deciduous cover. What
+$`k`$ is decides what is estimated. Held constant within an ecoregion, $`w`$ absorbs
 site quality -- in the boreal, broadleaf grows on richer, better-drained ground
 than black spruce, so the estimate comes back **above** 1 and has credited the
 site to the species. Made a function of the pixel's own canopy height and
 closure (`sim$rstCanopyHeight`, `sim$rstCanopyClosure`, SCANFI's own layers),
 it compares composition between stands carrying the *same* amount of structure,
 which is the canopy-architecture difference the parameter is for. That is what
-the module fits, by profiling $w$ with $k$ concentrated out; the design matrix
-does not depend on $w$, so the whole search costs a few seconds.
+the module fits, by profiling $`w`$ with $`k`$ concentrated out; the design matrix
+does not depend on $`w`$, so the whole search costs a few seconds.
 
 Where the study area cannot identify it -- too little deciduous cover, no canopy
 height and closure layers (only SCANFI publishes them), or an estimate sitting on
 the search bound -- the module says so and keeps `P(sim)$deciduousCoverWeight`.
 Set `P(sim)$fitDeciduousCoverWeight == FALSE` to always use the parameter.
 
-#### Maximum biomass and maximum aboveground net primary productivity {#bboreal-maxB-maxANPP}
+#### Maximum biomass and maximum aboveground net primary productivity
 
 *Biomass_borealDataPrep* statistically estimates maximum biomass (`maxB`) and
 maximum aboveground net primary productivity (`maxANPP`) using the processed
@@ -402,12 +385,9 @@ species ages and biomass.
 species age and cover, while accounting for variation between ecolocations
 (`ecoregionGroup` below):
 
-
-```
-## [[1]]
-## lme4::lmer(B ~ logAge * speciesCode + cover * speciesCode + (logAge + 
-##     cover | ecoregionGroup))
-```
+    ## [[1]]
+    ## lme4::lmer(B ~ logAge * speciesCode + cover * speciesCode + (logAge + 
+    ##     cover | ecoregionGroup))
 
 The coefficients are estimated by maximum likelihood and model fit is calculated
 as the proportion of explained variance explained by fixed effects only
@@ -452,17 +432,21 @@ machinery of `lme4`.
 Finally, we highlight that modelling `log(B)` is NOT an appropriate solution,
 because it will wrongly assume an *exponential* relationship between
 `B ~ log(age) + cover`, leading to a serious overestimation of `maxB`(Fig.
-\@ref(fig:fig-biomassModelLogBtest)) and steep increases in species biomasses
-during the first years of the simulation (Fig. \@ref(fig:fig-simBLogBtest)).
+<a href="#fig:fig-biomassModelLogBtest">1</a>) and steep increases in species biomasses
+during the first years of the simulation (Fig. <a href="#fig:fig-simBLogBtest">2</a>).
 
 <div class="figure" style="text-align: center">
+
 <img src="figures/biomassModel_logBtest.png" alt="Modelling biomass as a linear vs. exponential relationship. a) `modelBiomass` as `B ~ logAge * speciesCode + cover * speciesCode + (logAge + cover | ecoregionGroup)`. b) `modelBiomass` as `logB ~ logAge * speciesCode + cover * speciesCode + (logAge + cover | ecoregionGroup)`. Blue dots are marginal mean B values (back-transformed in b) cross ages with confidence intervals as the bars." width="70%" />
-<p class="caption">(\#fig:fig-biomassModelLogBtest)Modelling biomass as a linear vs. exponential relationship. a) `modelBiomass` as `B ~ logAge * speciesCode + cover * speciesCode + (logAge + cover | ecoregionGroup)`. b) `modelBiomass` as `logB ~ logAge * speciesCode + cover * speciesCode + (logAge + cover | ecoregionGroup)`. Blue dots are marginal mean B values (back-transformed in b) cross ages with confidence intervals as the bars.</p>
+<p class="caption"><span id="fig:fig-biomassModelLogBtest"></span>Figure 1: Modelling biomass as a linear vs. exponential relationship. a) `modelBiomass` as `B ~ logAge * speciesCode + cover * speciesCode + (logAge + cover | ecoregionGroup)`. b) `modelBiomass` as `logB ~ logAge * speciesCode + cover * speciesCode + (logAge + cover | ecoregionGroup)`. Blue dots are marginal mean B values (back-transformed in b) cross ages with confidence intervals as the bars.</p>
+
 </div>
 
 <div class="figure" style="text-align: center">
-<img src="figures/simulatedB_logBtest.png" alt="Thirty years of simulation with `maxB` values estimated from a `logB ~ ...` `biomassModel` (see Fig. \@ref(fig:fig-biomassModelLogBtest)). The steep increase in such little time is abnormal." width="70%" />
-<p class="caption">(\#fig:fig-simBLogBtest)Thirty years of simulation with `maxB` values estimated from a `logB ~ ...` `biomassModel` (see Fig. \@ref(fig:fig-biomassModelLogBtest)). The steep increase in such little time is abnormal.</p>
+
+<img src="figures/simulatedB_logBtest.png" alt="Thirty years of simulation with `maxB` values estimated from a `logB ~ ...` `biomassModel` (see Fig. 1). The steep increase in such little time is abnormal." width="70%" />
+<p class="caption"><span id="fig:fig-simBLogBtest"></span>Figure 2: Thirty years of simulation with `maxB` values estimated from a `logB ~ ...` `biomassModel` (see Fig. <a href="#fig:fig-biomassModelLogBtest">1</a>). The steep increase in such little time is abnormal.</p>
+
 </div>
 
 After the biomass model is fit, `maxB` is predicted by species and ecolocation
@@ -477,26 +461,23 @@ during the simulation (see [Calibrating species growth/mortality traits using
 *Biomass_speciesParameters* (see [Calibrating species growth/mortality traits
 using *Biomass_speciesParameters*](#bboreal-B_sppParams-calib)). The default
 value, 3.33, comes from an inversion of the rationale used to calculate `maxB`
-in @SchellerMladenoff2004. There, the authors estimated `maxANPP` using the
+in Scheller & Mladenoff ([2004](#ref-SchellerMladenoff2004)). There, the authors estimated `maxANPP` using the
 model PnET-II (and then adjusted the values manually) and from these estimates
 calculated `maxB` by multiplying the estimated `maxANPP` by 30.
 
-#### Species establishment probability {#bboreal-SEP}
+#### Species establishment probability
 
 Species establishment probability (SEP, `establishprob` in the module) is
 estimated by modelling the probability of observing a given species in each
 ecolocation. For this, *Biomass_borealDataPrep* models the relationship between
-probability of occurrence of a species ($\pi$) using the following model by
+probability of occurrence of a species ($`\pi`$) using the following model by
 default:
 
+    ## [[1]]
+    ## glm(cbind(coverPres, coverNum - coverPres) ~ speciesCode * ecoregionGroup, 
+    ##     family = binomial)
 
-```
-## [[1]]
-## glm(cbind(coverPres, coverNum - coverPres) ~ speciesCode * ecoregionGroup, 
-##     family = binomial)
-```
-
-whereby the probability of occurrence of a species ($\pi$) -- calculated as the
+whereby the probability of occurrence of a species ($`\pi`$) -- calculated as the
 proportion of pixels with (ref:percent) cover \> 0 -- is modelled per species
 and ecolocation following a binomial distribution with a logit link function.
 There is no data sub-sampling done before fitting the SEP statistical model, as
@@ -507,12 +488,6 @@ SEP is then predicted by species and ecolocation combination and the resulting
 values are integrated over the length of the succession time step
 (`successionTimestep` parameter) as:
 
-```{=tex}
-\begin{equation}
-integratedSEP = 1-(1-estimatedSEP)^{e^{successionTimestep}}
-(\#eq:SEPintegration)
-\end{equation}
-```
 This is important, since seed establishment only occurs once at every
 `P(sim)$successionTimestep`, and thus the probabilities of seed establishment
 need to be temporally integrated to reflect the probability of a seed
@@ -524,29 +499,11 @@ establishment probabilities are calculated as a function of the temporally
 integrated presence probabilities and species' probabilities of resprouting
 (`resproutprob`, in the `species` table) (bounded between 0 and 1):
 
-```{=tex}
-\begin{equation}
-SEP = integratedSEP * (1 - resproutprob)
-(\#eq:SEPfinal)
-\end{equation}
-```
-if $SEP > 1$, then:
+if $`SEP > 1`$, then:
 
-```{=tex}
-\begin{equation}
-SEP = 1
-(\#eq:SEPfinal2)
-\end{equation}
-```
-if $SEP < 0$, then:
+if $`SEP < 0`$, then:
 
-```{=tex}
-\begin{equation}
-SEP = 0
-(\#eq:SEPfinal3)
-\end{equation}
-```
-#### Ecolocation-specific parameter -- minimum relative biomass {#bboreal-minRelB}
+#### Ecolocation-specific parameter -- minimum relative biomass
 
 Minimum relative biomass (`minRelativeB`) is a spatially-varying parameter used
 to determine the shade level in each pixel. Each shade class (X0-X5) is defined
@@ -565,9 +522,8 @@ Initial runs revealed excessive recruitment of moderately shade-intolerant
 species even as stand biomass increased, so values for shade levels X4 and X5
 are adjusted downwards (X4: 0.8 to 0.75; X5: 0.90 to 0.85) to reflect higher
 competition for resources (e.g. higher water limitation) in Western Canadian
-forests with regards to Eastern Canadian forests [@MessierEtAl1998], which are
-likely driven by higher moisture limitation in the west [@HoggEtAl2008;
-@PengEtAl2011].
+forests with regards to Eastern Canadian forests ([Messier *et al.* 1998](#ref-MessierEtAl1998)), which are
+likely driven by higher moisture limitation in the west ([Hogg *et al.* 2008](#ref-HoggEtAl2008); [Peng *et al.* 2011](#ref-PengEtAl2011)).
 
 This adjustment can be bypassed by either supplying a `minRelativeB` table, or
 an alternative function call to `P(sim)$minRelativeBFunction` (which by default
@@ -575,24 +531,24 @@ is `LandR::makeMinRelativeB`.
 
 The minimum biomass threshold of a shade level of `X0` is `0` `standB`.
 
-#### Calibrating species growth/mortality traits using *Biomass_speciesParameters* {#bboreal-B_sppParams-calib}
+#### Calibrating species growth/mortality traits using *Biomass_speciesParameters*
 
 If using *Biomass_borealDataPrep* and *Biomass_speciesParameters*, the later
 module calibrates several species traits that are first prepared by
 *Biomass_borealDataPrep*:
 
--   `growthcurve`, `mortalityshape` -- which initially come from publicly
-    available LANDIS-II tables;
+- `growthcurve`, `mortalityshape` -- which initially come from publicly
+  available LANDIS-II tables;
 
--   `maxBiomass`, `maxANPP` -- which are estimated statistically by
-    *Biomass_borealDataPrep* (see [Maximum biomass and maximum aboveground net
-    primary productivity](#bboreal-maxB-maxANPP)).
+- `maxBiomass`, `maxANPP` -- which are estimated statistically by
+  *Biomass_borealDataPrep* (see [Maximum biomass and maximum aboveground net
+  primary productivity](#bboreal-maxB-maxANPP)).
 
 Briefly, *Biomass_speciesParameters*:
 
-1.  Uses \~41,000,000 hypothetical species' growth curves (generated with
-*Biomass_core*), that cover a fully factorial combination of longevity,
-ratio of `maxANPP` to `maxBiomass`, `growthcurve`, `mortalityshape`;
+1.  Uses ~41,000,000 hypothetical species' growth curves (generated with
+    *Biomass_core*), that cover a fully factorial combination of longevity,
+    ratio of `maxANPP` to `maxBiomass`, `growthcurve`, `mortalityshape`;
 
 2.  Takes permanent and temporary sample plot (PSP) data in or near the study
     area for the target species, and finds which hypothetical species' growth
@@ -616,7 +572,7 @@ ratio of `maxANPP` to `maxBiomass`, `growthcurve`, `mortalityshape`;
     empirically estimated `maxB`.
 
 4.  Estimates species-specific `maxANPP` by multiplying the final `maxB` above
-by `mANPPproportion` (estimated in step 2).
+    by `mANPPproportion` (estimated in step 2).
 
 In cases where there is insufficient PSP data to perform the above steps, `maxB`
 and `maxANPP` are left as estimated by *Biomass_borealDataPrep* (see [Maximum
@@ -637,7 +593,7 @@ group). To do so, the name of the species group in `sppEquivCol` column of the
 `sppEquiv` table must be identical for each grouped species.
 
 <table class="table" style="margin-left: auto; margin-right: auto;">
-<caption>(\#tab:mergingSpp-Biomass-borealDataPrep)Example of species merging for simulation. Here the user wants to model (ref:Abie-bal), (ref:Abie-las) and (ref:Pinu-con) as separate species, but all (ref:Pice-sp) as a genus-level group. For this, all six species are identified in the 'SCANFI' column, so that their (ref:percent) cover layers can be obtained, but in the 'Boreal' column (which defines the naming convention used in the simulation in this example) all (ref:Pice-sp) have the same name. (ref:Biomass-borealDataPrep) will merge their (ref:percent) cover data into a single layer by summing their cover per pixel.</caption>
+<caption><span id="tab:mergingSpp-Biomass-borealDataPrep"></span>Table 1: Example of species merging for simulation. Here the user wants to model <em>Abies balsamea</em>, <em>A. lasiocarpa</em> and <em>Pinus contorta</em> as separate species, but all <em>Picea spp.</em> as a genus-level group. For this, all six species are identified in the 'SCANFI' column, so that their (ref:percent) cover layers can be obtained, but in the 'Boreal' column (which defines the naming convention used in the simulation in this example) all <em>Picea spp.</em> have the same name. <em>Biomass_borealDataPrep</em> will merge their (ref:percent) cover data into a single layer by summing their cover per pixel.</caption>
  <thead>
   <tr>
    <th style="text-align:left;"> Species </th>
@@ -715,10 +671,10 @@ value across all species is used. As for the default species (ref:percent) cover
 layers, *Biomass_borealDataPrep* proceeds in the same way as
 *Biomass_speciesData* and sums cover across species of the same group per pixel.
 
-### List of input objects {#bboreal-inputs-list}
+### List of input objects
 
 Below are is the full lists of input objects (Table
-\@ref(tab:moduleInputs2-Biomass-borealDataPrep)) that *Biomass_borealDataPrep*
+<a href="#tab:moduleInputs2-Biomass-borealDataPrep">2</a>) that *Biomass_borealDataPrep*
 expects.
 
 The only inputs that **must** be provided (i.e., *Biomass_borealDataPrep* does
@@ -733,44 +689,41 @@ attention:
 
 **Spatial layers**
 
--   `ecoregionLayer` or `ecoregionRst` -- a shapefile or map containing
-    ecological zones.
+- `ecoregionLayer` or `ecoregionRst` -- a shapefile or map containing
+  ecological zones.
 
--   `rawBiomassMap` -- a map of observed stand biomass (in $g/m^2$).
+- `rawBiomassMap` -- a map of observed stand biomass (in $`g/m^2`$).
 
--   `rstLCC` -- a land-cover raster.
+- `rstLCC` -- a land-cover raster.
 
--   `speciesLayers` -- layers of species (ref:percent) cover data. The species
-    must match those available in default (or provided) species traits tables
-    (the `species` and `speciesEcoregion` tables).
+- `speciesLayers` -- layers of species (ref:percent) cover data. The species
+  must match those available in default (or provided) species traits tables
+  (the `species` and `speciesEcoregion` tables).
 
--   `standAgeMap` -- a map of observed stand ages (in years).
+- `standAgeMap` -- a map of observed stand ages (in years).
 
--   `studyArea` -- shapefile. A `SpatialPolygonsDataFrame` with a single polygon
-    determining where the simulation will take place. This input object **must
-    be supplied by the user**.
+- `studyArea` -- shapefile. A `SpatialPolygonsDataFrame` with a single polygon
+  determining where the simulation will take place. This input object **must
+  be supplied by the user**.
 
--   `studyArea_biomassParam` -- shapefile. A `SpatialPolygonsDataFrame` with a single
-    polygon determining the where the statistical models for parameter
-    estimation will be fitted. It **must** contain `studyArea` fully, if they
-    are not identical. This object **must be supplied by the user**.
+- `studyArea_biomassParam` -- shapefile. A `SpatialPolygonsDataFrame` with a single
+  polygon determining the where the statistical models for parameter
+  estimation will be fitted. It **must** contain `studyArea` fully, if they
+  are not identical. This object **must be supplied by the user**.
 
 **Tables**
 
--   `speciesTable` -- a table of invariant species traits that must have the
-    following columns (even if not all are necessary to the simulation):
-    "species", "Area", "longevity", "sexualmature", "shadetolerance",
-    "firetolerance", "seeddistance_eff", "seeddistance_max", "resproutprob",
-    "resproutage_min", "resproutage_max", "postfireregen", "leaflongevity",
-    "wooddecayrate", "mortalityshape", "growthcurve", "leafLignin", "hardsoft".
-The order can vary but the column names must be identical. See @scheller2015
-and *Biomass_core* manual for further detail about these columns.
-
-\newpage
-\blandscape
+- `speciesTable` -- a table of invariant species traits that must have the
+  following columns (even if not all are necessary to the simulation):
+  "species", "Area", "longevity", "sexualmature", "shadetolerance",
+  "firetolerance", "seeddistance_eff", "seeddistance_max", "resproutprob",
+  "resproutage_min", "resproutage_max", "postfireregen", "leaflongevity",
+  "wooddecayrate", "mortalityshape", "growthcurve", "leafLignin", "hardsoft".
+  The order can vary but the column names must be identical. See Scheller & Miranda ([2015](#ref-scheller2015))
+  and *Biomass_core* manual for further detail about these columns.
 
 <table class="table" style="margin-left: auto; margin-right: auto;">
-<caption>(\#tab:moduleInputs2-Biomass-borealDataPrep)List of (ref:Biomass-borealDataPrep) input objects and their description.</caption>
+<caption><span id="tab:moduleInputs2-Biomass-borealDataPrep"></span>Table 2: List of <em>Biomass_borealDataPrep</em> input objects and their description.</caption>
  <thead>
   <tr>
    <th style="text-align:left;"> objectName </th>
@@ -909,11 +862,9 @@ and *Biomass_core* manual for further detail about these columns.
 </tbody>
 </table>
 
-\elandscape
+### List of parameters
 
-### List of parameters {#bboreal-params-list}
-
-Table \@ref(tab:moduleParams2-Biomass-borealDataPrep) lists all parameters used
+Table <a href="#tab:moduleParams2-Biomass-borealDataPrep">3</a> lists all parameters used
 in *Biomass_borealDataPrep* and their detailed information. All have default
 values specified in the module's metadata.
 
@@ -921,48 +872,45 @@ Of these parameters, the following are particularly important:
 
 **Estimation of simulation parameters**
 
--   `biomassModel` -- the statistical model (as a function call) used to
-    estimate `maxB` and `maxANPP`.
+- `biomassModel` -- the statistical model (as a function call) used to
+  estimate `maxB` and `maxANPP`.
 
--   `coverModel` -- the statistical model (as a function call) used to estimate
-    SEP.
+- `coverModel` -- the statistical model (as a function call) used to estimate
+  SEP.
 
--   `fixModelBiomass` -- determines whether `biomassModel` is re-fit when
-    convergence issues arise.
+- `fixModelBiomass` -- determines whether `biomassModel` is re-fit when
+  convergence issues arise.
 
--   `imputeBadAgeModel` -- model used to impute ages when they are missing, or
-    do not match the input cover and biomass data. Not to be confounded with
-    correcting ages from fire data
+- `imputeBadAgeModel` -- model used to impute ages when they are missing, or
+  do not match the input cover and biomass data. Not to be confounded with
+  correcting ages from fire data
 
--   `subsetDataAgeModel` and `subsetDataBiomassModel` -- control data
-    sub-sampling for fitting the `imputeBadAgeModel` and `biomassModel`,
-    respectively
+- `subsetDataAgeModel` and `subsetDataBiomassModel` -- control data
+  sub-sampling for fitting the `imputeBadAgeModel` and `biomassModel`,
+  respectively
 
--   `exportModels` -- controls whether `biomassModel` or `coverModel` (or both)
-    are to be exported in the simulation `simList`, which can be useful to
-    inspect the fitted models and report on statistical fit.
+- `exportModels` -- controls whether `biomassModel` or `coverModel` (or both)
+  are to be exported in the simulation `simList`, which can be useful to
+  inspect the fitted models and report on statistical fit.
 
--   `sppEquivCol` -- character. the column name in the `speciesEquivalency`
-    data.table that defines the naming convention to use throughout the
-    simulation.
+- `sppEquivCol` -- character. the column name in the `speciesEquivalency`
+  data.table that defines the naming convention to use throughout the
+  simulation.
 
 **Data processing**
 
--   `forestedLCCClasses` and `LCCClassesToReplaceNN` -- define which land-cover
-    classes in `rstLCC` are forested and which should be reclassified to
-    forested classes, respectively.
+- `forestedLCCClasses` and `LCCClassesToReplaceNN` -- define which land-cover
+  classes in `rstLCC` are forested and which should be reclassified to
+  forested classes, respectively.
 
--   `deciduousCoverWeight` and `fitDeciduousCoverWeight` -- the first is the
-    adjustment factor for broadleaf species cover to biomass relationships; the
-    second decides whether it is estimated from `studyArea_biomassParam` (the
-    default) instead, in which case the first is only the fallback for a study
-    area that cannot identify it.
-
-\newpage
-\blandscape
+- `deciduousCoverWeight` and `fitDeciduousCoverWeight` -- the first is the
+  adjustment factor for broadleaf species cover to biomass relationships; the
+  second decides whether it is estimated from `studyArea_biomassParam` (the
+  default) instead, in which case the first is only the fallback for a study
+  area that cannot identify it.
 
 <table class="table" style="margin-left: auto; margin-right: auto;">
-<caption>(\#tab:moduleParams2-Biomass-borealDataPrep)List of (ref:Biomass-borealDataPrep) parameters and their description.</caption>
+<caption><span id="tab:moduleParams2-Biomass-borealDataPrep"></span>Table 3: List of <em>Biomass_borealDataPrep</em> parameters and their description.</caption>
  <thead>
   <tr>
    <th style="text-align:left;"> paramName </th>
@@ -1437,50 +1385,45 @@ Of these parameters, the following are particularly important:
 </tbody>
 </table>
 
-\elandscape
-
-### List of outputs {#bboreal-outputs-list}
+### List of outputs
 
 The module produces the following outputs (Table
-\@ref(tab:moduleOutputs-Biomass-borealDataPrep)), which are key inputs of
+<a href="#tab:moduleOutputs-Biomass-borealDataPrep">4</a>), which are key inputs of
 *Biomass_core*.
 
 **Tables**
 
--   `cohortData` -- initial community table, containing corrected biomass
-    (g/m2), age and species cover data, as well as ecolocation and `pixelGroup`
-    information. This table defines the initial community composition and
-    structure used by `Biomass_core`.
+- `cohortData` -- initial community table, containing corrected biomass
+  (g/m2), age and species cover data, as well as ecolocation and `pixelGroup`
+  information. This table defines the initial community composition and
+  structure used by `Biomass_core`.
 
--   `species` -- table of invariant species traits. Will contain the same traits
-    as in `speciesTable` above, but adjusted where necessary.
+- `species` -- table of invariant species traits. Will contain the same traits
+  as in `speciesTable` above, but adjusted where necessary.
 
--   `speciesEcoregion` -- table of spatially-varying species traits (`maxB`,
-    `maxANPP`, SEP).
+- `speciesEcoregion` -- table of spatially-varying species traits (`maxB`,
+  `maxANPP`, SEP).
 
--   `minRelativeB` -- minimum relative biomass thresholds that determine a shade
-    level in each pixel. X0-5 represent site shade classes from no-shade (0) to
-    maximum shade (5).
+- `minRelativeB` -- minimum relative biomass thresholds that determine a shade
+  level in each pixel. X0-5 represent site shade classes from no-shade (0) to
+  maximum shade (5).
 
--   `sufficientLight` -- probability of germination for species shade tolerance
-    (in `species`) and shade level`(defined by`minRelativeB\`)
+- `sufficientLight` -- probability of germination for species shade tolerance
+  (in `species`) and shade level`(defined by`minRelativeB\`)
 
 **Spatial layers**
 
--   `biomassMap` -- map of initial stand biomass values after adjustments for
-    data mismatches.
+- `biomassMap` -- map of initial stand biomass values after adjustments for
+  data mismatches.
 
--   `pixelGroupMap` -- a map containing `pixelGroup` IDs per pixel. This defines
-    the initial map used for hashing within `Biomass_core`, in conjunction with
-    `cohortData`.
+- `pixelGroupMap` -- a map containing `pixelGroup` IDs per pixel. This defines
+  the initial map used for hashing within `Biomass_core`, in conjunction with
+  `cohortData`.
 
--   `ecoregionMap` -- map of ecolocations.
-
-\newpage
-\blandscape
+- `ecoregionMap` -- map of ecolocations.
 
 <table class="table" style="margin-left: auto; margin-right: auto;">
-<caption>(\#tab:moduleOutputs-Biomass-borealDataPrep)List of (ref:Biomass-borealDataPrep) output objects and their description.</caption>
+<caption><span id="tab:moduleOutputs-Biomass-borealDataPrep"></span>Table 4: List of <em>Biomass_borealDataPrep</em> output objects and their description.</caption>
  <thead>
   <tr>
    <th style="text-align:left;"> objectName </th>
@@ -1577,9 +1520,7 @@ The module produces the following outputs (Table
 </tbody>
 </table>
 
-\elandscape
-
-### Simulation flow and module events {#bboreal-sim-flow}
+### Simulation flow and module events
 
 *Biomass_borealDataPrep* initialises itself and prepares all inputs, provided it
 has internet access to retrieve the raw datasets, for parametrisation and use by
@@ -1589,18 +1530,18 @@ The module runs only for one time step and contains The general flow of
 *Biomass_borealDataPrep* processes is:
 
 1.  Preparation of all necessary data and input objects that do not require
-parameter fitting (e.g., invariant species traits table, creating
-ecolocations);
+    parameter fitting (e.g., invariant species traits table, creating
+    ecolocations);
 
 2.  Fixing mismatched between raw cover, biomass and age data;
 
 3.  Imputing age values in pixels where mismatches exist or age data is missing;
 
 4.  Construction of an initial `data.table` of cohort biomass and age per pixel
-(with ecolocation information);
+    (with ecolocation information);
 
 5.  Sub-setting pixels in forested land-cover classes and (optional) converting
-transient land-cover classes to forested classes;
+    transient land-cover classes to forested classes;
 
 6.  Fitting `coverModel`;
 
@@ -1611,24 +1552,24 @@ transient land-cover classes to forested classes;
 9.  (OPTIONAL) Correcting ages in pixels inside fire perimeters and reassigning
     biomass.
 
-[steps 1-9 are part of the `init` event. Before step 1, the data is downloaded
-when during the run of the `.inputObjects` function]
+\[steps 1-9 are part of the `init` event. Before step 1, the data is downloaded
+when during the run of the `.inputObjects` function\]
 
 10. (OPTIONAL) Plots of `maxB`, `maxANPP` and SEP maps (`plot` event);
 
 11. (OPTIONAL) Save outputs (`save` event)
 
-
-
 <div class="figure">
-<img src="figures/Biomass_borealDataPrep_eventFlow.png" alt="(ref:Biomass-borealDataPrep) events, as read from the module code with its default parameters." width="100%" />
-<p class="caption">(\#fig:eventFlow-Biomass-borealDataPrep)(ref:Biomass-borealDataPrep) events, as read from the module code with its default parameters.</p>
+
+<img src="figures/Biomass_borealDataPrep_eventFlow.png" alt="Biomass_borealDataPrep events, as read from the module code with its default parameters." width="100%" />
+<p class="caption"><span id="fig:eventFlow-Biomass-borealDataPrep"></span>Figure 3: <em>Biomass_borealDataPrep</em> events, as read from the module code with its default parameters.</p>
+
 </div>
 
-Table \@ref(tab:eventObjects-Biomass-borealDataPrep) lists, for each object, the code that writes it and the code that only reads it.
+Table <a href="#tab:eventObjects-Biomass-borealDataPrep">5</a> lists, for each object, the code that writes it and the code that only reads it.
 
 <table class="table" style="width: auto !important; border-bottom: 0;">
-<caption>(\#tab:eventObjects-Biomass-borealDataPrep)Where each object of (ref:Biomass-borealDataPrep) is written and read, in run order.</caption>
+<caption><span id="tab:eventObjects-Biomass-borealDataPrep"></span>Table 5: Where each object of <em>Biomass_borealDataPrep</em> is written and read, in run order.</caption>
  <thead>
   <tr>
    <th style="text-align:left;"> Object </th>
@@ -1810,28 +1751,116 @@ Table \@ref(tab:eventObjects-Biomass-borealDataPrep) lists, for each object, the
 <sup></sup> Not shown, off with the default parameters: plottingFn(), save.</td></tr></tfoot>
 </table>
 
-
-#### .inputObjects {-}
+#### .inputObjects
 
 during simInit: defaults for inputs not supplied
 
-![](figures/Biomass_borealDataPrep_io_.inputObjects.png){width=100%}
+<img src="figures/Biomass_borealDataPrep_io_.inputObjects.png" style="width:100.0%" />
 
-
-
-#### init {-}
+#### init
 
 the init event
 
-![](figures/Biomass_borealDataPrep_io_init.png){width=100%}
+<img src="figures/Biomass_borealDataPrep_io_init.png" style="width:100.0%" />
 
-## Usage example {#bboreal-example}
+## Usage example
 
 This module can be run stand-alone, but it won't do much more than prepare
 inputs for `Biomass_core`. Hence, we provide a usage example of this module and
 a few others in [this
 repository](https://github.com/CeresBarros/LandRBiomass_publication) and in
-@Barros2023.
+Barros *et al.* ([2023](#ref-Barros2023)).
 
-## References {#bboreal-refs}
+## References
 
+<div id="refs" class="references csl-bib-body hanging-indent" entry-spacing="0">
+
+<div id="ref-Barros2023" class="csl-entry">
+
+Barros, C., Luo, Y., Chubaty, A.M., Eddy, I.M.S., Micheletti, T., Boisvenue, S.G., *et al.* (2023). [Empowering ecological modellers with a PERFICT workflow: Seamlessly linking data, parameterisation, prediction, validation and visualisation](https://doi.org/10.1111/2041-210X.14034). *Methods in Ecology and Evolution*, 14, 173–188.
+
+</div>
+
+<div id="ref-BeaudoinEtAl2014" class="csl-entry">
+
+Beaudoin, A., Bernier, P.Y., Guindon, L., Villemaire, P., Guo, X.J., Stinson, G., *et al.* (2014). [Mapping attributes of Canada’s forests at moderate resolution through <span class="nocase">kNN</span> and MODIS imagery](https://doi.org/10.1139/cjfr-2013-0401). *Canadian Journal of Forest Research*, 44, 521–532.
+
+</div>
+
+<div id="ref-BeaudoinEtAl2017" class="csl-entry">
+
+Beaudoin, A., Bernier, P.Y., Villemaire, P., Guindon, L. & Guo, X.J. (2017). [Species composition, forest properties and land cover types across canada’s forests at 250m resolution for 2001 and 2011](https://doi.org/10.23687/EC9E2659-1C29-4DDB-87A2-6ACED147A990).
+
+</div>
+
+<div id="ref-burton1995" class="csl-entry">
+
+Burton, P.J. & Cumming, S.G. (1995). Potential effects of climatic change on some western canadian forests, based on phenological enhancements to a patch model of forest succession. *Water, Air and Soil Pollution*, 82, 401–414.
+
+</div>
+
+<div id="ref-Guindon2024" class="csl-entry">
+
+Guindon, L., Manka, F., Correia, D.L.P., Villemaire, P., Smiley, B., Bernier, P., *et al.* (2024). [A new approach for spatializing the Canadian National Forest Inventory (SCANFI) using Landsat dense time series](https://doi.org/10.1139/cjfr-2023-0118). *Canadian Journal of Forest Research*, 54, 793–815.
+
+</div>
+
+<div id="ref-Guindon2023" class="csl-entry">
+
+Guindon, L., Villemaire, P., Correia, D.L.P., Manka, F., Lacarte, S. & Smiley, B. (2023). [SCANFI: The Spatialized CAnadian National Forest Inventory data product](https://doi.org/10.23687/18E6A919-53FD-41CE-B4E2-44A9707C52DC).
+
+</div>
+
+<div id="ref-Hermosilla2022" class="csl-entry">
+
+Hermosilla, T., Wulder, M.A., White, J.C. & Coops, N.C. (2022). [Land cover classification in an era of big and open data: Optimizing localized implementation and training data selection to improve mapping outcomes](https://doi.org/10.1016/j.rse.2021.112780). *Remote Sensing of Environment*, 268, 112780.
+
+</div>
+
+<div id="ref-HoggEtAl2008" class="csl-entry">
+
+Hogg, E.H.(Ted)., Brandt, J.P. & Michaelian, M. (2008). [Impacts of a regional drought on the productivity, dieback, and biomass of western canadian aspen forests](https://doi.org/10.1139/X08-001). *Canadian Journal of Forest Research*, 38, 1373–1384.
+
+</div>
+
+<div id="ref-MessierEtAl1998" class="csl-entry">
+
+Messier, C., Parent, S. & Bergeron, Y. (1998). [Effects of overstory and understory vegetation on the understory light environment in mixed boreal forests](https://doi.org/10.2307/3237266). *Journal of Vegetation Science*, 9, 511–520.
+
+</div>
+
+<div id="ref-NRCan2013" class="csl-entry">
+
+NRCan. (2013). National ecological framework for canada - terrestrial ecozones.
+
+</div>
+
+<div id="ref-PengEtAl2011" class="csl-entry">
+
+Peng, C., Ma, Z., Lei, X., Zhu, Q., Chen, H., Wang, W., *et al.* (2011). [A drought-induced pervasive increase in tree mortality across canada’s boreal forests](https://doi.org/10.1038/nclimate1293). *Nature Climate Change*, 1, 467–471.
+
+</div>
+
+<div id="ref-scheller2015" class="csl-entry">
+
+Scheller, R.M. & Miranda, B.R. (2015). *LANDIS-II biomass succession v3.2 extension – user guide*.
+
+</div>
+
+<div id="ref-SchellerMladenoff2004" class="csl-entry">
+
+Scheller, R.M. & Mladenoff, D.J. (2004). [A forest growth and biomass module for a landscape simulation model, LANDIS: Design, validation, and application](https://doi.org/10.1016/j.ecolmodel.2004.01.022). *Ecological Modelling*, 180, 211–229.
+
+</div>
+
+<div id="ref-WilkinsonEtAl2016" class="csl-entry">
+
+<span class="nocase">Wilkinson, M.D., Dumontier, M., Aalbersberg, Ij.J., Appleton, G., Axton, M., Baak, A., *et al.*</span> (2016). [The FAIR guiding principles for scientific data management and stewardship](https://doi.org/10.1038/sdata.2016.18). *Scientific Data*, 3, 160018.
+
+</div>
+
+</div>
+
+[^1]: Raw data layers downloaded by the module are saved
+    in `dataPath(sim)`, which can be controlled via
+    `options(reproducible.destinationPath = ...)`.
