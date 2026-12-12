@@ -1,6 +1,6 @@
 ---
 title: "LandR _Biomass_borealDataPrep_ Manual"
-date: "Last updated: 2026-12-08"
+date: "Last updated: 2026-12-12"
 output:
   bookdown::html_document2:
     toc: true
@@ -24,7 +24,7 @@ always_allow_html: true
 
 (ref:percent) %
 
-[![module-version-Badge](figures/moduleVersionBadge.png)](https://github.com/PredictiveEcology/Biomass_borealDataPrep2ecf52ca8bd0fb6f426fcbdac8ecd581c67e4973)
+[![module-version-Badge](figures/moduleVersionBadge.png)](https://github.com/PredictiveEcology/Biomass_borealDataPrepaf78ecee9efa53c0f48e59b1c6c18bd9da5fcebc)
 
 [![Issues-badge](figures/issuesBadge.png)](https://github.com/PredictiveEcology/Biomass_borealDataPrep/issues)
 
