@@ -19,7 +19,7 @@ defineModule(sim, list(
     after = c("Biomass_speciesData"),
     before = c("Biomass_core")
   ),
-  reqdPkgs = c(list(
+  reqdPkgs = list(
     "archive", "assertthat", "cli", "crayon", "curl", "data.table", "dplyr", "ggplot2", "httr", "httr2",
     "lme4", "merTools", "plyr", "qs2", "rasterVis", "Require", "sf", "terra", "tidyterra", "googledrive", "quickPlot",
     "reproducible (>= 2.1.0)", "SpaDES.core (>= 2.1.0)", "SpaDES.tools (>= 2.0.0)",
@@ -29,10 +29,10 @@ defineModule(sim, list(
     ## (0.0.1.9005: CanLaD, Pre-CanLaD and kNN from NRCan's new host)
     "PredictiveEcology/forestInputs@development (>= 0.0.1.9005)",
     "PredictiveEcology/pemisc@development",
-    "PredictiveEcology/SpaDES.project@development (>= 0.0.8.9026)"
+    "PredictiveEcology/SpaDES.project@development (>= 0.0.8.9026)",
+    ## for the R squared statsModel() reports; MuMIn needs R >= 4.4, and without it LandR skips the R squared
+    if (getRversion() >= "4.4.0") "MuMIn"
   ),
-  ## for the R squared statsModel() reports; MuMIn needs R >= 4.4, and without it LandR skips the R squared
-  if (getRversion() >= "4.4.0") "MuMIn"),
   parameters = rbind(
     ## maxB, maxANPP, SEP estimation section ------------------------------------------------
     defineParameter("biomassModel", "call",
