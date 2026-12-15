@@ -10,7 +10,7 @@ defineModule(sim, list(
     person(c("Alex", "M."), "Chubaty", email = "achubaty@for-cast.ca", role = c("aut"))
   ),
   childModules = character(0),
-  version = list(Biomass_borealDataPrep = "1.9.0.9003"),
+  version = list(Biomass_borealDataPrep = "1.9.0.9004"),
   timeframe = as.POSIXlt(c(NA, NA)),
   timeunit = "year",
   citation = list("citation.bib"),
@@ -29,7 +29,9 @@ defineModule(sim, list(
     ## (0.0.1.9005: CanLaD, Pre-CanLaD and kNN from NRCan's new host)
     "PredictiveEcology/forestInputs@development (>= 0.0.1.9005)",
     "PredictiveEcology/pemisc@development",
-    "PredictiveEcology/SpaDES.project@development (>= 0.0.8.9026)"
+    "PredictiveEcology/SpaDES.project@development (>= 0.0.8.9026)",
+    ## for the R squared statsModel() reports; MuMIn needs R >= 4.4, and without it LandR skips the R squared
+    if (getRversion() >= "4.4.0") "MuMIn"
   ),
   parameters = rbind(
     ## maxB, maxANPP, SEP estimation section ------------------------------------------------
