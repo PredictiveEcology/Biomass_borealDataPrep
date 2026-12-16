@@ -10,7 +10,7 @@ defineModule(sim, list(
     person(c("Alex", "M."), "Chubaty", email = "achubaty@for-cast.ca", role = c("aut"))
   ),
   childModules = character(0),
-  version = list(Biomass_borealDataPrep = "1.9.0.9004"),
+  version = list(Biomass_borealDataPrep = "1.9.0.9005"),
   timeframe = as.POSIXlt(c(NA, NA)),
   timeunit = "year",
   citation = list("citation.bib"),
@@ -522,7 +522,7 @@ doEvent.Biomass_borealDataPrep <- function(sim, eventTime, eventType, debug = FA
       
       ## plottingFn maps speciesEcoregion, which a no-species run (speciesLayers NULL) does not produce
       if (anyPlotting(P(sim)$.plots) && !is.null(sim$speciesLayers)) {
-        plottingFn(sim)
+        sim <- plottingFn(sim)
       }
     },
     save = {
@@ -1674,6 +1674,7 @@ plottingFn <- function(sim) {
               SEtype = SEtype)
       }
   )
+  invisible(sim) # Plots() recorded the saved files in this sim
 }
 
 Save <- function(sim) {
