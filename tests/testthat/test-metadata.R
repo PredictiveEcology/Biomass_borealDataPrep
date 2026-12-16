@@ -88,6 +88,19 @@ test_that("parameters are the expected names", {
   )
 })
 
+## These descriptions print in the LandR Manual's tables; they had drifted from the code.
+test_that("metadata descriptions do not hard-code years or a required studyArea_biomassParam", {
+  md <- SpaDES.core::moduleMetadata(module = moduleName, path = modulePath)
+  inDesc <- stats::setNames(md$inputObjects$desc, md$inputObjects$objectName)
+  outDesc <- stats::setNames(md$outputObjects$desc, md$outputObjects$objectName)
+  expect_no_match(inDesc[["studyArea_biomassParam"]], "Must be provided")
+  expect_match(inDesc[["studyArea_biomassParam"]], "otherwise to `studyArea`")
+  expect_no_match(inDesc[["firePerimeters"]], "1985")
+  expect_no_match(inDesc[["speciesLayers"]], "2020")
+  expect_no_match(outDesc[["speciesLayers"]], "2020")
+  expect_no_match(inDesc[["rasterToMatch"]], "forced to match")
+})
+
 test_that("ageDisturbanceSources picks the records that date the last stand-replacing disturbance", {
   txt <- paste(readLines(testthat::test_path("..", "..", "Biomass_borealDataPrep.R")), collapse = "\n")
   ## "NFDB" (the default) keeps the NFDB-only fire year; anything else ("all", or record names) goes to LandR's rule
