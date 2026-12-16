@@ -2,6 +2,7 @@ Known issues: <https://github.com/PredictiveEcology/Biomass_borealDataPrep/issue
 
 # Biomass_borealDataPrep (development version)
 
+* The messages that print `P(sim)$coverModel` and `P(sim)$biomassModel` show each model call on one line, without the run of spaces where it was wrapped (e.g. `(logAge +     cover | ecoregionGroup)`).
 * The `speciesEcoregion` maps (`.plots`) are now recorded in `outputs(sim)`, like every other figure saved with `Plots()`. They were saved, but the record was made in a copy of `sim` that was then dropped, so tools that read `outputs(sim)` (`SpaDES.core::reportFigures()`, `saveSimList()` archives) did not see them.
 
 * MuMIn is a required package on R >= 4.4, for the R squared `LandR::statsModel()` reports. LandR is making MuMIn optional (PredictiveEcology/LandR#310) because MuMIn needs R >= 4.4; on older R the module runs and the R squared is `NA`.
