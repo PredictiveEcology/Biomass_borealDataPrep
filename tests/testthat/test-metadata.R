@@ -71,7 +71,7 @@ test_that("parameters are the expected names", {
   expect_identical(
     sort(md$parameters$paramName),
     sort(c(".plotInitialTime", ".plotInterval", ".plots", ".saveInitialTime",
-           ".saveInterval", ".seed", ".sslVerify", ".studyAreaName", ".useCache",
+           ".saveInterval", ".seed", ".sslVerify", ".studyAreaExpectsBuffer", ".studyAreaName", ".useCache",
            ".useCacheArgs", ".useCloud", "adjustAgeAndLongevity", "biomassModel",
            "ageDisturbanceSources", "coverModel", "dataSource", "dataYear",
            "deciduousCoverWeight", "earliestFireYear", "ecoregionLayerField",
