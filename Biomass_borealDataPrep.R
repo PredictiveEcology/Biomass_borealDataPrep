@@ -34,6 +34,10 @@ defineModule(sim, list(
     if (getRversion() >= "4.4.0") "MuMIn"
   ),
   parameters = rbind(
+    defineParameter(".studyAreaExpectsBuffer", "numeric", 0, 0, NA,
+                      "This module's processes do not reach beyond the area results are wanted for. Read by ",
+                      "SpaDES.core::simInit() to buffer studyAreaReporting into studyArea; set by the module; ",
+                      "a user may change it."),
     ## maxB, maxANPP, SEP estimation section ------------------------------------------------
     defineParameter("biomassModel", "call",
                     quote(lme4::lmer(B ~ logAge * speciesCode + cover * speciesCode +
