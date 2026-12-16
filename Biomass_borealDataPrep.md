@@ -1,6 +1,6 @@
 ---
 title: "LandR _Biomass_borealDataPrep_ Manual"
-date: "Last updated: 2026-12-15"
+date: "Last updated: 2026-12-16"
 output:
   bookdown::html_document2:
     toc: true
