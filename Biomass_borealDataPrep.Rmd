@@ -55,11 +55,6 @@ Require(c("SpaDES.core", "git2r", "dplyr", "data.table", "kableExtra",
 ```{r badgeFigs-Biomass-borealDataPrep, include = FALSE, eval = TRUE, cache = FALSE}
 dir.create("figures", showWarnings = FALSE)
 
-if (!file.exists("figures/markdownBadge.png")) {
-  download.file(url = "https://img.shields.io/badge/Made%20with-Markdown-1f425f.png",
-                destfile = "figures/markdownBadge.png",
-                mode = 'wb')
-}
 if (!file.exists("figures/issuesBadge.png")) {
   download.file(url = "https://img.shields.io/badge/Get%20help-Report%20issues-%3CCOLOR%3E.png",
                 destfile = "figures/issuesBadge.png",
@@ -955,6 +950,25 @@ when during the run of the `.inputObjects` function]
 10. (OPTIONAL) Plots of `maxB`, `maxANPP` and SEP maps (`plot` event);
 
 11. (OPTIONAL) Save outputs (`save` event)
+
+```{r eventFlowCheck-Biomass-borealDataPrep, include = FALSE, eval = TRUE, cache = FALSE}
+## the generated figures need SpaDES.core 3.2.1.9068 or later; older versions skip them
+.efOK <- utils::packageVersion("SpaDES.core") >= "3.2.1.9068"
+```
+
+```{r eventFlow-Biomass-borealDataPrep, echo = FALSE, eval = .efOK, cache = FALSE, out.width = "100%", fig.pos = "H", fig.cap = "(ref:Biomass-borealDataPrep) events, as read from the module code with its default parameters."}
+ef <- tryCatch(SpaDES.core::moduleEventFlow("Biomass_borealDataPrep", path = ".."), error = function(e) e)
+SpaDES.core::includeModuleEventFlow(ef, "figures/Biomass_borealDataPrep_eventFlow.png")
+```
+
+```{r eventObjects-Biomass-borealDataPrep, echo = FALSE, eval = .efOK, cache = FALSE}
+SpaDES.core::kableModuleObjects(ef, caption = "Where each object of (ref:Biomass-borealDataPrep) is written and read, in run order.",
+                                lead = "Table \\@ref(tab:eventObjects-Biomass-borealDataPrep) lists, for each object, the code that writes it and the code that only reads it.")
+```
+
+```{r eventFigures-Biomass-borealDataPrep, echo = FALSE, eval = .efOK, cache = FALSE, results = "asis"}
+SpaDES.core::moduleEventFigures(ef, figDir = "figures", level = 4)
+```
 
 ## Usage example {#bboreal-example}
 
