@@ -10,7 +10,7 @@ defineModule(sim, list(
     person(c("Alex", "M."), "Chubaty", email = "achubaty@for-cast.ca", role = c("aut"))
   ),
   childModules = character(0),
-  version = list(Biomass_borealDataPrep = "1.9.0.9001"),
+  version = list(Biomass_borealDataPrep = "1.9.0.9005"),
   timeframe = as.POSIXlt(c(NA, NA)),
   timeunit = "year",
   citation = list("citation.bib"),
@@ -23,9 +23,15 @@ defineModule(sim, list(
     "archive", "assertthat", "cli", "crayon", "curl", "data.table", "dplyr", "ggplot2", "httr", "httr2",
     "lme4", "merTools", "plyr", "qs2", "rasterVis", "Require", "sf", "terra", "tidyterra", "googledrive", "quickPlot",
     "reproducible (>= 2.1.0)", "SpaDES.core (>= 2.1.0)", "SpaDES.tools (>= 2.0.0)",
-    "PredictiveEcology/LandR@development (>= 1.2.0.9067)", # makeAndCleanInitialCohortData(minSpeciesEcoregionShare), LandR#264; prepInputsFireYear(latestYear); prepInputs_CWIM(destinationPath), LandR#280; prepInputsDisturbanceYear()
+    "PredictiveEcology/LandR@development (>= 1.2.0.9069)", # makeAndCleanInitialCohortData(minSpeciesEcoregionShare), LandR#264; prepInputsFireYear(latestYear); prepInputs_CWIM(destinationPath), LandR#280; prepInputsDisturbanceYear(sources)
+    ## the stand-age and disturbance-year functions LandR re-exports live here: named so that a change
+    ## to it alone re-runs this module where a pipeline fingerprints modules by reqdPkgs
+    ## (0.0.1.9005: CanLaD, Pre-CanLaD and kNN from NRCan's new host)
+    "PredictiveEcology/forestInputs@development (>= 0.0.1.9005)",
     "PredictiveEcology/pemisc@development",
-    "PredictiveEcology/SpaDES.project@development (>= 0.0.8.9026)"
+    "PredictiveEcology/SpaDES.project@development (>= 0.0.8.9026)",
+    ## for the R squared statsModel() reports; MuMIn needs R >= 4.4, and without it LandR skips the R squared
+    if (getRversion() >= "4.4.0") "MuMIn"
   ),
   parameters = rbind(
     defineParameter(".studyAreaExpectsBuffer", "numeric", 0, 0, NA,
@@ -59,9 +65,11 @@ defineModule(sim, list(
                           "sets stand age and biomass with `overrideAgeInFires` and `overrideBiomassInFires`.",
                           "`\"NFDB\"` (default): NFDB fire polygons only (`LandR::prepInputsFireYear()`), as before.",
                           "`\"all\"` (opt in): every record `LandR::prepInputsDisturbanceYear()` uses, fire and harvest.",
-                          "Currently NFDB and NBAC fire polygons and CanLaD's 30 m annual disturbance maps: from 1985",
-                          "CanLaD decides (wildfire or harvest on at least half the pixel, dated by an NFDB or NBAC",
-                          "polygon when one covers it), 1972-1984 NFDB and NBAC must agree, before 1972 NFDB alone.",
+                          "1972-1984 Pre-CanLaD (Landsat disturbance 1950-1984) decides, before 1972 Pre-CanLaD or NFDB;",
+                          "from 1985 CanLaD or NTEMS (two Landsat disturbance records), or NFDB and NBAC polygons of the",
+                          "same year where neither Landsat record saw the fire. Fire or harvest must cover at least half",
+                          "the pixel; from 1972 NFDB alone never counts. Or name the records: any of `\"NFDB\"`, `\"NBAC\"`, `\"CanLaD\"`, `\"NTEMS\"`,",
+                          "`\"PreCanLaD\"`. A lone `\"NFDB\"` keeps the default path.",
                           "Prescribed burns are dropped.")),
     defineParameter("earliestFireYear", "integer", 1950L, NA, NA,
                     paste("if using fires to impute stand age and biomass, the earliest year for which",
@@ -518,7 +526,7 @@ doEvent.Biomass_borealDataPrep <- function(sim, eventTime, eventType, debug = FA
       
       ## plottingFn maps speciesEcoregion, which a no-species run (speciesLayers NULL) does not produce
       if (anyPlotting(P(sim)$.plots) && !is.null(sim$speciesLayers)) {
-        plottingFn(sim)
+        sim <- plottingFn(sim)
       }
     },
     save = {
@@ -1670,6 +1678,7 @@ plottingFn <- function(sim) {
               SEtype = SEtype)
       }
   )
+  invisible(sim) # Plots() recorded the saved files in this sim
 }
 
 Save <- function(sim) {
@@ -1839,21 +1848,20 @@ Save <- function(sim) {
             omitArgs = "destinationPath",
             userTags = c(cacheTags, "firePerimeters")
           )
-      } else if (identical(P(sim)$ageDisturbanceSources, "all")) {
-        ## the last fire or harvest at or before dataYear, each source in the years it is reliable
+      } else {
+        ## the last fire or harvest at or before dataYear, each source in the years it is reliable;
+        ## prepInputsDisturbanceYear() stops on an unknown source name
         LandR::prepInputsDisturbanceYear(
           rasterToMatch = sim$rasterToMatch_biomassParam,
           latestYear = P(sim)$dataYear,
           destinationPath = dPath,
-          earliestYear = P(sim)$earliestFireYear
+          earliestYear = P(sim)$earliestFireYear,
+          sources = P(sim)$ageDisturbanceSources
         ) |>
           Cache(
             omitArgs = "destinationPath",
             userTags = c(cacheTags, "firePerimeters", "disturbanceYear")
           )
-      } else {
-        stop("Biomass_borealDataPrep: ageDisturbanceSources must be \"all\" or \"NFDB\"; got ",
-             paste(P(sim)$ageDisturbanceSources, collapse = ", "))
       }
       whichFiresTooOld <- which(as.vector(sim$firePerimeters[]) < P(sim)$earliestFireYear)
       
