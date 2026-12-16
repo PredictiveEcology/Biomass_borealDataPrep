@@ -1665,15 +1665,16 @@ plottingFn <- function(sim) {
   if (!is.null(mod$plotWindow)) {
     dev(mod$plotWindow)
   }
-  ## a loop, not Map(), so Plots() records the saved files in this function's sim, which is returned
-  for (SEtype in names(seStacks)) {
-    Plots(seStacks[[SEtype]],
-          fn = plotFn_speciesEcoregion,
-          types = P(sim)$.plots,
-          filename = paste0("speciesEcoregion", "_", time(sim), "_", SEtype),
-          SEtype = SEtype)
-  }
-  invisible(sim)
+  Map(stk = seStacks, SEtype = names(seStacks),
+      function(stk, SEtype) {
+        Plots(stk,
+              fn = plotFn_speciesEcoregion,
+              types = P(sim)$.plots,
+              filename = paste0("speciesEcoregion", "_", time(sim), "_", SEtype),
+              SEtype = SEtype)
+      }
+  )
+  invisible(sim) # Plots() recorded the saved files in this sim
 }
 
 Save <- function(sim) {
