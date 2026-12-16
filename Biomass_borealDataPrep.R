@@ -10,7 +10,7 @@ defineModule(sim, list(
     person(c("Alex", "M."), "Chubaty", email = "achubaty@for-cast.ca", role = c("aut"))
   ),
   childModules = character(0),
-  version = list(Biomass_borealDataPrep = "1.9.0.9004"),
+  version = list(Biomass_borealDataPrep = "1.9.0.9005"),
   timeframe = as.POSIXlt(c(NA, NA)),
   timeunit = "year",
   citation = list("citation.bib"),
@@ -522,7 +522,7 @@ doEvent.Biomass_borealDataPrep <- function(sim, eventTime, eventType, debug = FA
       
       ## plottingFn maps speciesEcoregion, which a no-species run (speciesLayers NULL) does not produce
       if (anyPlotting(P(sim)$.plots) && !is.null(sim$speciesLayers)) {
-        plottingFn(sim)
+        sim <- plottingFn(sim)
       }
     },
     save = {
@@ -1665,15 +1665,15 @@ plottingFn <- function(sim) {
   if (!is.null(mod$plotWindow)) {
     dev(mod$plotWindow)
   }
-  Map(stk = seStacks, SEtype = names(seStacks),
-      function(stk, SEtype) {
-        Plots(stk,
-              fn = plotFn_speciesEcoregion,
-              types = P(sim)$.plots,
-              filename = paste0("speciesEcoregion", "_", time(sim), "_", SEtype),
-              SEtype = SEtype)
-      }
-  )
+  ## a loop, not Map(), so Plots() records the saved files in this function's sim, which is returned
+  for (SEtype in names(seStacks)) {
+    Plots(seStacks[[SEtype]],
+          fn = plotFn_speciesEcoregion,
+          types = P(sim)$.plots,
+          filename = paste0("speciesEcoregion", "_", time(sim), "_", SEtype),
+          SEtype = SEtype)
+  }
+  invisible(sim)
 }
 
 Save <- function(sim) {
