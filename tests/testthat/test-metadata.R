@@ -80,7 +80,7 @@ test_that("parameters are the expected names", {
            "LCCClassesToReplaceNNMethod", "minCoverThreshold", "minSpeciesEcoregionShare", "minRelativeBFunction",
            "omitNonTreedPixels", "overrideAgeInFires", "overrideBiomassInFires",
            "pixelGroupAgeClass", "pixelGroupBiomassClass", "rmImputedPix",
-           "speciesTableAreas", "speciesUpdateFunction", "sppEquivCol", "stratumMinPixels",
+           "speciesTableAreas", "speciesUpdateFunction", "sppEquivCol", "sppEquivPlotCol", "stratumMinPixels",
            "stratumType",
            "subsetDataAgeModel", "subsetDataAttempts", "subsetDataBiomassModel",
            "successionTimestep", "useCloudCacheForStats", "vegLeadingProportion",

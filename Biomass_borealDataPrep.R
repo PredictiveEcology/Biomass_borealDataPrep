@@ -10,7 +10,7 @@ defineModule(sim, list(
     person(c("Alex", "M."), "Chubaty", email = "achubaty@for-cast.ca", role = c("aut"))
   ),
   childModules = character(0),
-  version = list(Biomass_borealDataPrep = "1.9.0.9005"),
+  version = list(Biomass_borealDataPrep = "1.9.0.9006"),
   timeframe = as.POSIXlt(c(NA, NA)),
   timeunit = "year",
   citation = list("citation.bib"),
@@ -231,6 +231,8 @@ defineModule(sim, list(
                           "trait values (see `LandR::updateSpeciesTable`)")),
     defineParameter("sppEquivCol", "character", "LandR", NA, NA,
                     "The column in `sim$speciesEquivalency` data.table to use as a naming convention."),
+    defineParameter("sppEquivPlotCol", "character", "LandR", NA, NA,
+                    "The column in `sim$sppEquiv` data.table to use as a naming convention for plots"),
     defineParameter("speciesTableAreas", "character", c("BSW", "BP", "MC"), NA, NA,
                     paste("One or more of the Ecoprovince short forms that are in the `speciesTable` file,",
                           "e.g., BSW, MC etc. Default is good for Alberta and other places in the western Canadian boreal forests.")),
@@ -1660,6 +1662,8 @@ plottingFn <- function(sim) {
       userTags = c("speciesEcoregionStks", P(sim)$.studyAreaName),
       .cacheExtra = P(sim)$.studyAreaName
     )
+  seStacks <- lapply(seStacks, renameSppLayers, sppEquiv = sim$sppEquiv,
+                     fromCol = P(sim)$sppEquivCol, toCol = P(sim)$sppEquivPlotCol)
   
   ## Step 2 make plots -- in this case up to 4 plots -- uses .plotInitialTime, .plots
   if (!is.null(mod$plotWindow)) {
