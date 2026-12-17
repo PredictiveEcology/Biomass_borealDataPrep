@@ -2,6 +2,7 @@ Known issues: <https://github.com/PredictiveEcology/Biomass_borealDataPrep/issue
 
 # Biomass_borealDataPrep (development version)
 
+* New parameter `sppEquivPlotCol` (default `"LandR"`, so plots are unchanged). It is the `sppEquiv` column used to name species in the `speciesEcoregion` maps, as in Biomass_core. For example, `"EN_generic_full"` labels the panels "Black spruce" instead of "Pice_mar".
 * The `speciesEcoregion` maps (`.plots`) are now recorded in `outputs(sim)`, like every other figure saved with `Plots()`. They were saved, but the record was made in a copy of `sim` that was then dropped, so tools that read `outputs(sim)` (`SpaDES.core::reportFigures()`, `saveSimList()` archives) did not see them.
 
 * MuMIn is a required package on R >= 4.4, for the R squared `LandR::statsModel()` reports. LandR is making MuMIn optional (PredictiveEcology/LandR#310) because MuMIn needs R >= 4.4; on older R the module runs and the R squared is `NA`.
