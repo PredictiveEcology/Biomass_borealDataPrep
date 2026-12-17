@@ -10,7 +10,7 @@ defineModule(sim, list(
     person(c("Alex", "M."), "Chubaty", email = "achubaty@for-cast.ca", role = c("aut"))
   ),
   childModules = character(0),
-  version = list(Biomass_borealDataPrep = "1.9.0.9005"),
+  version = list(Biomass_borealDataPrep = "1.9.0.9006"),
   timeframe = as.POSIXlt(c(NA, NA)),
   timeunit = "year",
   citation = list("citation.bib"),
@@ -234,6 +234,17 @@ defineModule(sim, list(
     defineParameter("speciesTableAreas", "character", c("BSW", "BP", "MC"), NA, NA,
                     paste("One or more of the Ecoprovince short forms that are in the `speciesTable` file,",
                           "e.g., BSW, MC etc. Default is good for Alberta and other places in the western Canadian boreal forests.")),
+    defineParameter("standAgeMapWeight", c("character", "logical"), NA_character_, NA, NA,
+                    paste("The age written into `standAgeMap` for a pixel whose input stand age is `NA` but that",
+                          "starts with cohorts. The cohorts' ages there are imputed (`imputeBadAgeModel`), one per",
+                          "cohort, and differ between the cohorts of a pixel. `NA` (default): the age of the oldest",
+                          "cohort, because time since a stand-replacing fire is the age of the oldest cohort that",
+                          "regenerated after it. `\"biomass\"`: the biomass-weighted mean age of the cohorts,",
+                          "rounded half up to whole years (the oldest cohort's age if none has biomass). Ages are",
+                          "taken before rounding to `pixelGroupAgeClass`, `B` as the cohorts start the simulation.",
+                          "`LandR::standAgeMapGenerator()` takes the same two values as its `weight` but floors",
+                          "the result to the decade; this does not. Cells with an input age are not changed.",
+                          "The filled cells are added to `standAgeMap`'s `imputedPixID` attribute.")),
     defineParameter("stratumMinPixels", "numeric", 100, 0, NA,
                     paste("Under `stratumType = 'siteComposition'`, the minimum number of estimation pixels an",
                           "ecoregion x site x composition stratum needs to keep its own parameters. A thinner",
@@ -489,7 +500,9 @@ defineModule(sim, list(
                         "defined by species and `ecoregionGroup` (i.e. ecolocation)")),
     createsOutput("standAgeMap", "SpatRaster",
                   paste("As the input object `standAgeMap`, but potentially cropped, projected,",
-                        "masked to match `rasterToMatch_biomassParam`.")),
+                        "masked to match `rasterToMatch_biomassParam`. Cells with no input age whose pixel",
+                        "starts with cohorts get an age from those cohorts' imputed ages, and are added to",
+                        "its `imputedPixID` attribute; see `P(sim)$standAgeMapWeight`.")),
     createsOutput("sufficientLight", "data.frame",
                   paste("Probability of germination for species shade tolerance (in `species`)",
                         "and shade level`(defined by `minRelativeB`) combinations.",
@@ -563,6 +576,9 @@ createBiomass_coreInputs <- function(sim) {
     stop("All 'LCCClassesToReplaceNN' should be included in 'forestedLCCClasses'.")
   }
   
+  ## used at the end, to fill standAgeMap; a bad value stops here, before the slow steps
+  checkStandAgeMapWeight(P(sim)$standAgeMapWeight)
+
   ## check that input rasters all match
   # Too many times this was failing with non-Terra # Eliot March 8, 2022
   # Now it fails with terra: Ceres Jul 08 2022
@@ -1516,6 +1532,10 @@ createBiomass_coreInputs <- function(sim) {
     sim$imputedPixID <- unique(c(sim$imputedPixID, pixelCohortData[theNAsBiomass, pixelIndex]))
   }
   
+  ## cohort ages before makeCohortDataFiles() rounds them to pixelGroupAgeClass; standAgeMap is
+  ## filled from them below
+  cohortStartAges <- pixelCohortData[, list(pixelIndex, speciesCode, age)]
+
   ## make cohortDataFiles: pixelCohortData (rm unnecessary cols, subset pixels with B>0,
   ## generate pixelGroups, add ecoregionGroup and totalBiomass) and cohortData
   cohortDataFiles <- makeCohortDataFiles(
@@ -1535,6 +1555,19 @@ createBiomass_coreInputs <- function(sim) {
   pixelCohortData <- cohortDataFiles$pixelCohortData
   pixelFateDT <- cohortDataFiles$pixelFateDT
   
+  ## A pixel with no input age got an imputed age per cohort, in the cohort tables only. Give
+  ## standAgeMap one age from the cohorts the pixel starts with (P(sim)$standAgeMapWeight): their
+  ## ages before rounding, their B as they start. See R/fillStandAgeMap.R.
+  sim$standAgeMap <- fillStandAgeMap(
+    standAgeMap = sim$standAgeMap,
+    cohorts = cohortStartAges[pixelCohortData[, list(pixelIndex, speciesCode, B)],
+                              on = c("pixelIndex", "speciesCode"), nomatch = NULL],
+    weight = P(sim)$standAgeMapWeight,
+    pixelIndexMap = newPixelIndexDT,
+    imputedPixID = sim$imputedPixID
+  )
+  rm(cohortStartAges)
+
   ## Need to rerun this because we may have lost an Ecoregion_Group in the spinup
   if (is(P(sim)$minRelativeBFunction, "call")) {
     sim$minRelativeB <- eval(P(sim)$minRelativeBFunction)

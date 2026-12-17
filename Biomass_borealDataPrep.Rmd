@@ -332,6 +332,11 @@ df_params <- SpaDES.core::moduleParams("Biomass_borealDataPrep", "..")
 df_params[df_params$paramName == "imputeBadAgeModel", "default"]
 ```
 
+The model gives each cohort its own age, so the cohorts of one pixel can differ in age.
+Where the input `standAgeMap` has no age, the output `standAgeMap` gets one from the cohorts the pixel starts with, set by `P(sim)$standAgeMapWeight`.
+By default it is the age of the oldest cohort, since time since a stand-replacing fire is the age of the oldest cohort that regenerated after it; with `"biomass"` it is the biomass-weighted mean age of the cohorts.
+Cells with an input age keep it, and the filled cells are added to the map's `imputedPixID` attribute.
+
 Cohort biomass is then adjusted to reflect the different cover to biomass
 relationship of conifer and broadleaf species (see [Adjustment of initial
 species biomass](#bboreal-adjustB)).
