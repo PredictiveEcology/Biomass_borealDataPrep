@@ -1662,6 +1662,8 @@ plottingFn <- function(sim) {
       userTags = c("speciesEcoregionStks", P(sim)$.studyAreaName),
       .cacheExtra = P(sim)$.studyAreaName
     )
+  seStacks <- lapply(seStacks, renameSppLayers, sppEquiv = sim$sppEquiv,
+                     fromCol = P(sim)$sppEquivCol, toCol = P(sim)$sppEquivPlotCol)
   
   ## Step 2 make plots -- in this case up to 4 plots -- uses .plotInitialTime, .plots
   if (!is.null(mod$plotWindow)) {
